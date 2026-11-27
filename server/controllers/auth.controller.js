@@ -78,20 +78,30 @@ const login = asyncHandler(async (req, res) => {
 // Passport handles the OAuth flow — this is called after Google redirects back
 // We generate a JWT and redirect to frontend with token in query param
 const googleCallback = asyncHandler(async (req, res) => {
+  let clientUrl = 'http://localhost:5173'
+  if (process.env.CLIENT_URL && process.env.CLIENT_URL !== '*') {
+    clientUrl = process.env.CLIENT_URL
+  }
+  if (req.query.state) {
+    try {
+      const decoded = JSON.parse(Buffer.from(req.query.state, 'base64').toString('utf8'))
+      if (decoded.clientOrigin) clientUrl = decoded.clientOrigin
+    } catch {
+      // ignore
+    }
+  }
+
   try {
-    const user  = req.user   // set by passport
+    const user = req.user // set by passport
     const token = generateToken(user._id, user.role)
 
-    // Redirect to frontend — React picks up the token from the URL
-    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173'
+    // Check if phone needs verification
+    const needsPhone = !user.phone || user.phone.startsWith('google_')
 
-    // If Google user has placeholder phone, redirect to phone verification
-    const needsPhone = user.phone?.startsWith('google_')
-    const redirectPath = needsPhone ? '/verify-phone' : (user.role === 'center_admin' ? '/vendor' : '/dashboard')
-
-    res.redirect(`${clientUrl}${redirectPath}?token=${token}&needsPhone=${needsPhone}`)
-  } catch {
-    res.redirect(`${process.env.CLIENT_URL || 'http://localhost:5173'}/login?error=oauth_failed`)
+    res.redirect(`${clientUrl}/login?token=${token}&needsPhone=${needsPhone}`)
+  } catch (err) {
+    console.error('[Google Callback Error]', err)
+    res.redirect(`${clientUrl}/login?error=oauth_failed`)
   }
 })
 

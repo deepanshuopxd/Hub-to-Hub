@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { Phone, ArrowRight, CheckCircle } from 'lucide-react'
-import { linkPhone, fetchProfile, selectUser, selectAuthLoading } from '../store/slices/authSlice'
+import { linkPhone, fetchProfile, handleGoogleCallback, selectUser, selectAuthLoading } from '../store/slices/authSlice'
 import { sendPhoneOTP, confirmPhoneOTP } from '../services/firebase'
 import toast from 'react-hot-toast'
 
@@ -20,10 +20,18 @@ const VerifyPhonePage = () => {
   const [otpLoading,   setOtpLoading]   = useState(false)
   const [verified,     setVerified]     = useState(false)
 
+  // Hydrate session if token is in URL
+  useEffect(() => {
+    const token = params.get('token')
+    if (token && !user) {
+      dispatch(handleGoogleCallback(token))
+    }
+  }, [params, user, dispatch])
+
   // If user already has verified phone, skip
   useEffect(() => {
     if (user?.isPhoneVerified && !user?.phone?.startsWith('google_')) {
-      navigate(user.role === 'center_admin' ? '/vendor' : '/dashboard', { replace: true })
+      navigate(user?.role === 'center_admin' ? '/vendor' : '/dashboard', { replace: true })
     }
   }, [user, navigate])
 
@@ -82,7 +90,7 @@ const VerifyPhonePage = () => {
       <div className="w-full max-w-md animate-[fadeUp_0.4s_ease_forwards]">
         <div className="text-center mb-8">
           <span className="font-display text-4xl text-brand-amber tracking-wider">
-            HUB<span className="text-brand-cream">DRIVE</span>
+            ROUTE<span className="text-brand-cream">X</span>
           </span>
           <p className="font-mono text-xs text-brand-muted mt-2">Verify your phone number</p>
         </div>

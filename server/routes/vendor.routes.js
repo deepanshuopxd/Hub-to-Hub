@@ -1,4 +1,4 @@
-const router = require('express').Router()
+﻿const router = require('express').Router()
 const { protect } = require('../middleware/auth.middleware')
 const User    = require('../models/User.model')
 const Vehicle = require('../models/Vehicle.model')
@@ -6,7 +6,7 @@ const Vehicle = require('../models/Vehicle.model')
 const asyncHandler = (fn) => (req, res, next) =>
   Promise.resolve(fn(req, res, next)).catch(next)
 
-// ── GET /api/vendors/search?city=Ayodhya ─────────────────────────────────────
+// â”€â”€ GET /api/vendors/search?city=Ayodhya â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Used by startVendor to find destination rental services in endHub city
 // Also used by customers searching available hubs/cities
 router.get('/search', asyncHandler(async (req, res) => {
@@ -40,7 +40,7 @@ router.get('/search', asyncHandler(async (req, res) => {
   res.status(200).json({ count: results.length, vendors: results })
 }))
 
-// ── GET /api/vendors/cities ───────────────────────────────────────────────────
+// â”€â”€ GET /api/vendors/cities â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Returns all cities that have at least one registered vendor
 // Used to populate city search suggestions
 router.get('/cities', asyncHandler(async (req, res) => {
@@ -53,7 +53,7 @@ router.get('/cities', asyncHandler(async (req, res) => {
   res.status(200).json({ cities: cities.filter(Boolean).sort() })
 }))
 
-// ── GET /api/vendors/cities-with-vehicles ────────────────────────────────────
+// â”€â”€ GET /api/vendors/cities-with-vehicles â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Returns cities that have available vehicles right now
 // Used on landing page and hub selector
 router.get('/cities-with-vehicles', asyncHandler(async (req, res) => {
@@ -66,7 +66,7 @@ router.get('/cities-with-vehicles', asyncHandler(async (req, res) => {
         vehicleCount: { $sum: 1 },
         minPrice:     { $min: '$pricePerDay' },
         categories:   { $addToSet: '$category' },
-        vendorIds:    { $addToSet: '$homeService.vendorId' },
+        vendorIds:    { $addToSet: '$currentHub.vendorId' },
         // sample hub for lat/lng
         lat:          { $first: '$currentHub.lat' },
         lng:          { $first: '$currentHub.lng' },
@@ -79,7 +79,7 @@ router.get('/cities-with-vehicles', asyncHandler(async (req, res) => {
   res.status(200).json({ count: hubs.length, hubs })
 }))
 
-// ── GET /api/vendors/my-hub ───────────────────────────────────────────────────
+// â”€â”€ GET /api/vendors/my-hub â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Returns the logged-in vendor's own rental service details
 router.get('/my-hub', protect, asyncHandler(async (req, res) => {
   const vendor = await User.findById(req.user._id).select('rentalService name')

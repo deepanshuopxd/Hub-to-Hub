@@ -4,15 +4,15 @@
 
 @layer base {
   :root {
-    --brand-amber:    #E8A020;
-    --brand-amber-dim:#B87A10;
-    --brand-red:      #C93030;
-    --brand-black:    #080808;
-    --brand-slate:    #1A1A1A;
-    --brand-mid:      #2E2E2E;
-    --brand-cream:    #F4F0E8;
-    --brand-muted:    #888888;
-    --border-glow:    rgba(232, 160, 32, 0.18);
+    --brand-amber:    #2EE6C7;
+    --brand-amber-dim:#1BB89E;
+    --brand-red:      #E24B6A;
+    --brand-black:    #05080C;
+    --brand-slate:    #0C141C;
+    --brand-mid:      #16202A;
+    --brand-cream:    #E6F0F3;
+    --brand-muted:    #7A8B96;
+    --border-glow:    rgba(46, 230, 199, 0.18);
   }
 
   * {
@@ -64,8 +64,8 @@
   /* ── Animated grid background ── */
   .bg-grid {
     background-image:
-      linear-gradient(rgba(232,160,32,0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(232,160,32,0.05) 1px, transparent 1px);
+      linear-gradient(rgba(46,230,199,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(46,230,199,0.05) 1px, transparent 1px);
     background-size: 80px 80px;
     animation: gridDrift 20s linear infinite;
   }
@@ -196,8 +196,8 @@
   .text-balance { text-wrap: balance; }
 
   /* Amber glow shadow */
-  .shadow-amber { box-shadow: 0 0 20px rgba(232,160,32,0.15); }
-  .shadow-amber-lg { box-shadow: 0 0 40px rgba(232,160,32,0.2); }
+  .shadow-amber { box-shadow: 0 0 20px rgba(46,230,199,0.15); }
+  .shadow-amber-lg { box-shadow: 0 0 40px rgba(46,230,199,0.2); }
 
   /* Mapbox override */
   .mapboxgl-canvas { border-radius: 0 !important; }
@@ -221,12 +221,12 @@
 }
 
 @keyframes pulse-amber {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(232,160,32,0.4); }
-  50%       { box-shadow: 0 0 0 8px rgba(232,160,32,0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(46,230,199,0.4); }
+  50%       { box-shadow: 0 0 0 8px rgba(46,230,199,0); }
 }
 
 /* Toast customizations */
-.toast-hubdrive {
+.toast-routex {
   background: var(--brand-slate) !important;
   color: var(--brand-cream) !important;
   border: 1px solid var(--border-glow) !important;

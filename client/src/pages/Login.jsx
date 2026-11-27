@@ -39,7 +39,12 @@ const Login = () => {
       dispatch(handleGoogleCallback(token)).then((res) => {
         if (res.meta.requestStatus === 'fulfilled') {
           const user = res.payload.user
-          navigate(user.role === 'center_admin' ? '/vendor' : '/dashboard', { replace: true })
+          const needsPhone = params.get('needsPhone') === 'true' || !user?.phone || user?.phone?.startsWith('google_')
+          if (needsPhone) {
+            navigate('/verify-phone', { replace: true })
+          } else {
+            navigate(user.role === 'center_admin' ? '/vendor' : '/dashboard', { replace: true })
+          }
         }
       })
     }
@@ -98,7 +103,7 @@ const Login = () => {
   const handleGoogleLogin = () => {
     const apiBase = import.meta.env.VITE_API_BASE_URL?.replace('/api', '') ||
                     `http://${window.location.hostname}:5000`
-    window.location.href = `${apiBase}/api/auth/google`
+    window.location.href = `${apiBase}/api/auth/google?client_origin=${encodeURIComponent(window.location.origin)}`
   }
 
   return (
@@ -111,7 +116,7 @@ const Login = () => {
         <div className="text-center mb-8">
           <Link to="/">
             <span className="font-display text-4xl text-brand-amber tracking-wider">
-              HUB<span className="text-brand-cream">DRIVE</span>
+              ROUTE<span className="text-brand-cream">X</span>
             </span>
           </Link>
           <p className="font-mono text-xs text-brand-muted mt-2 tracking-widest uppercase">

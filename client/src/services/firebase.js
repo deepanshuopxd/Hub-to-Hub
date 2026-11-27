@@ -2,13 +2,6 @@ import { initializeApp } from 'firebase/app'
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from 'firebase/auth'
 
 // ── Firebase config ───────────────────────────────────────────────────────────
-// Get these from Firebase Console → Project Settings → Your Apps → Web App
-// Add to client/.env:
-//   VITE_FIREBASE_API_KEY=...
-//   VITE_FIREBASE_AUTH_DOMAIN=...
-//   VITE_FIREBASE_PROJECT_ID=...
-//   VITE_FIREBASE_APP_ID=...
-
 const firebaseConfig = {
   apiKey:            import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain:        import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -22,27 +15,56 @@ const app  = initializeApp(firebaseConfig)
 const auth = getAuth(app)
 
 // ── Send OTP to phone ─────────────────────────────────────────────────────────
-// elementId = DOM id of the invisible recaptcha container
-// phone     = E.164 format e.g. +919876543210
 export const sendPhoneOTP = async (phone, elementId = 'recaptcha-container') => {
-  // Setup invisible reCAPTCHA (required by Firebase)
-  const verifier = new RecaptchaVerifier(auth, elementId, {
+  const container = document.getElementById(elementId)
+  if (!container) {
+    throw new Error(`Element #${elementId} not found for reCAPTCHA`)
+  }
+
+  // Safely clear any previous verifier widget to prevent "already rendered" errors
+  if (window.recaptchaVerifier) {
+    try {
+      window.recaptchaVerifier.clear()
+    } catch {
+      // ignore
+    }
+    window.recaptchaVerifier = null
+  }
+  container.innerHTML = ''
+
+  const verifier = new RecaptchaVerifier(auth, container, {
     size: 'invisible',
     callback: () => {},
+    'expired-callback': () => {
+      if (window.recaptchaVerifier) {
+        try { window.recaptchaVerifier.clear() } catch {}
+        window.recaptchaVerifier = null
+      }
+    },
   })
+  window.recaptchaVerifier = verifier
 
   const e164Phone = phone.startsWith('+') ? phone : `+91${phone}`
-  const result    = await signInWithPhoneNumber(auth, e164Phone, verifier)
-  return result   // confirmationResult — call .confirm(otp) with user's OTP
+  try {
+    const result = await signInWithPhoneNumber(auth, e164Phone, verifier)
+    return result
+  } catch (err) {
+    if (window.recaptchaVerifier) {
+      try { window.recaptchaVerifier.clear() } catch {}
+      window.recaptchaVerifier = null
+    }
+    throw err
+  }
 }
 
 // ── Confirm OTP + get ID token ────────────────────────────────────────────────
-// confirmationResult = returned from sendPhoneOTP
-// otp = 6-digit code entered by user
 export const confirmPhoneOTP = async (confirmationResult, otp) => {
-  const credential  = await confirmationResult.confirm(otp)
-  const idToken     = await credential.user.getIdToken()
-  return idToken    // send this to backend /api/auth/verify-phone
+  if (!confirmationResult || !confirmationResult.confirm) {
+    throw new Error('Please request an OTP first')
+  }
+  const credential = await confirmationResult.confirm(otp)
+  const idToken    = await credential.user.getIdToken()
+  return idToken
 }
 
 export { auth }

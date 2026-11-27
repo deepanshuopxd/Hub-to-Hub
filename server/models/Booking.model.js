@@ -208,7 +208,7 @@ bookingSchema.virtual('isCrossCity').get(function () {
 })
 
 // ── Statics ───────────────────────────────────────────────────────────────────
-bookingSchema.statics.isVehicleAvailable = async function (vehicleId, startDateTime, endDateTime, excludeId = null) {
+bookingSchema.statics.isVehicleAvailable = async function (vehicleId, startDateTime, endDateTime, excludeId = null, session = null) {
   const query = {
     vehicle:       vehicleId,
     status:        { $in: ['pending', 'awaiting_destination_vendor', 'active', 'in_transit', 'dropped_at_destination', 'completed_by_destination'] },
@@ -216,7 +216,8 @@ bookingSchema.statics.isVehicleAvailable = async function (vehicleId, startDateT
     endDateTime:   { $gt: new Date(startDateTime) },
   }
   if (excludeId) query._id = { $ne: excludeId }
-  const conflict = await this.findOne(query)
+  // session passed when called from within a MongoDB transaction
+  const conflict = await this.findOne(query).session(session)
   return !conflict
 }
 

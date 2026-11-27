@@ -99,7 +99,7 @@ if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'))
 
 // ── Health ────────────────────────────────────────────────────────────────────
 app.get('/health', (_, res) => res.json({
-  status: 'OK', platform: 'HubDrive', tagline: 'Pick up here. Drop off anywhere.',
+  status: 'OK', platform: 'RouteX', tagline: 'Pick up here. Drop off anywhere.',
 }))
 
 // ── API Routes ────────────────────────────────────────────────────────────────
@@ -138,7 +138,7 @@ const PORT = process.env.PORT || 5000
 server.listen(PORT, () => {
   console.log(`
   ╔══════════════════════════════════════════╗
-  ║   HubDrive API — Port ${PORT}               ║
+  ║   RouteX API — Port ${PORT}                 ║
   ║   USP: Pick up here. Drop off anywhere.  ║
   ╚══════════════════════════════════════════╝`)
 })

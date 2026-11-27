@@ -61,12 +61,12 @@ const TrackingPage = () => {
     const addHubEl = (label) => {
       const el = document.createElement('div')
       el.style.cssText = `
-        width:16px;height:16px;background:#E8A020;border-radius:50%;
-        box-shadow:0 0 0 4px rgba(232,160,32,0.2),0 0 16px rgba(232,160,32,0.4);
+        width:16px;height:16px;background:#2EE6C7;border-radius:50%;
+        box-shadow:0 0 0 4px rgba(46,230,199,0.2),0 0 16px rgba(46,230,199,0.4);
         cursor:default;
       `
       const popup = new mapboxgl.Popup({ offset: 20 })
-        .setHTML(`<div style="font-family:'Space Mono',monospace;font-size:0.65rem;color:#E8A020;background:#1A1A1A;padding:6px 10px;border:1px solid rgba(232,160,32,0.2)">${label}</div>`)
+        .setHTML(`<div style="font-family:'Space Mono',monospace;font-size:0.65rem;color:#2EE6C7;background:#0C141C;padding:6px 10px;border:1px solid rgba(46,230,199,0.2)">${label}</div>`)
       return { el, popup }
     }
 
@@ -88,14 +88,14 @@ const TrackingPage = () => {
     mapRef.current.addLayer({
       id: 'route', type: 'line', source: 'route',
       layout: { 'line-join': 'round', 'line-cap': 'round' },
-      paint: { 'line-color': '#E8A020', 'line-width': 2, 'line-opacity': 0.7, 'line-dasharray': [2, 3] },
+      paint: { 'line-color': '#2EE6C7', 'line-width': 2, 'line-opacity': 0.7, 'line-dasharray': [2, 3] },
     })
 
     // Vehicle marker
     const carEl = document.createElement('div')
     carEl.style.cssText = `
-      width:14px;height:14px;background:#C93030;border-radius:50%;
-      box-shadow:0 0 0 4px rgba(201,48,48,0.2),0 0 16px rgba(201,48,48,0.6);
+      width:14px;height:14px;background:#E24B6A;border-radius:50%;
+      box-shadow:0 0 0 4px rgba(226,75,106,0.2),0 0 16px rgba(226,75,106,0.6);
     `
     vehicleMarker.current?.remove()
     vehicleMarker.current = new mapboxgl.Marker(carEl).setLngLat(startCoords).addTo(mapRef.current)

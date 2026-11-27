@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🚗 HubDrive
+# 🚗 RouteX
 
 ### *Pick up here. Drop off anywhere.*
 
@@ -18,9 +18,9 @@
 
 ---
 
-## 🌟 What Makes HubDrive Unique
+## 🌟 What Makes RouteX Unique
 
-Traditional rental platforms require you to return the vehicle to the same location. **HubDrive eliminates that constraint.**
+Traditional rental platforms require you to return the vehicle to the same location. **RouteX eliminates that constraint.**
 
 - Customer picks up a car in **Varanasi** → drops it off in **Jaipur**
 - The Jaipur rental service vendor **receives** the vehicle into their fleet
@@ -97,7 +97,7 @@ This creates a decentralised, inter-city rental network operated by independent 
 ## 📁 Project Structure
 
 ```
-hubdrive/
+routex/
 ├── server/                          # Node.js backend
 │   ├── config/
 │   │   ├── db.js                    # MongoDB connection
@@ -193,8 +193,8 @@ hubdrive/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/yourusername/hubdrive.git
-cd hubdrive
+git clone https://github.com/yourusername/routex.git
+cd routex
 ```
 
 ### 2. Install dependencies
@@ -215,7 +215,7 @@ Create `server/.env`:
 
 ```env
 # ── Database ──────────────────────────────────────────────────────────────────
-MONGO_URI=mongodb+srv://username:password@cluster.mongodb.net/hubdrive
+MONGO_URI=mongodb+srv://username:password@cluster.mongodb.net/routex
 
 # ── Auth ──────────────────────────────────────────────────────────────────────
 JWT_SECRET=your_super_secret_jwt_key_min_32_chars
@@ -597,6 +597,6 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 
 Built with ❤️ for the Indian rental market.
 
-> *HubDrive — Because returning to the same city is so last decade.*
+> *RouteX — Because returning to the same city is so last decade.*
 
 </div>

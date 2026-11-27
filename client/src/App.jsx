@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+﻿import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth }       from './hooks/useAuth'
 import { useSocket }     from './hooks/useSocket'
 import ProtectedRoute    from './components/auth/ProtectedRoute'
@@ -6,7 +6,7 @@ import RoleRoute         from './components/auth/RoleRoute'
 import Navbar            from './components/ui/Navbar'
 import Loader            from './components/ui/Loader'
 
-// ── Pages ─────────────────────────────────────────────────────────────────────
+// â”€â”€ Pages â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 import Landing      from './pages/Landing'
 import Login        from './pages/Login'
 import Register     from './pages/Register'
@@ -19,9 +19,10 @@ import KYCPage      from './pages/KYCPage'
 import WalletPage        from './pages/WalletPage'
 import VerifyPhonePage   from './pages/VerifyPhonePage'
 import TrackingPage from './pages/TrackingPage'
+import VendorTrackingPage from './pages/VendorTrackingPage'
 import ChatPage     from './pages/ChatPage'
 
-// ── Layout ────────────────────────────────────────────────────────────────────
+// â”€â”€ Layout â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const DashboardLayout = ({ children }) => (
   <div className="page-container">
     <Navbar />
@@ -31,7 +32,7 @@ const DashboardLayout = ({ children }) => (
   </div>
 )
 
-// ── App ───────────────────────────────────────────────────────────────────────
+// â”€â”€ App â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const App = () => {
   const { isLoggedIn, isVendor, loading } = useAuth()
   useSocket()
@@ -40,7 +41,7 @@ const App = () => {
   return (
     <Routes>
 
-      {/* ── Public ─────────────────────────────────────────────────────────── */}
+      {/* â”€â”€ Public â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <Route path="/" element={<Landing />} />
       <Route
         path="/login"
@@ -54,8 +55,12 @@ const App = () => {
           ? <Navigate to={isVendor ? '/vendor' : '/dashboard'} replace />
           : <Register />}
       />
+      <Route
+        path="/verify-phone"
+        element={<VerifyPhonePage />}
+      />
 
-      {/* ── Customer ───────────────────────────────────────────────────────── */}
+      {/* â”€â”€ Customer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <Route path="/dashboard" element={
         <ProtectedRoute><RoleRoute role="customer">
           <DashboardLayout><Dashboard /></DashboardLayout>
@@ -116,7 +121,7 @@ const App = () => {
         </ProtectedRoute>
       } />
 
-      {/* ── Vendor ─────────────────────────────────────────────────────────── */}
+      {/* â”€â”€ Vendor â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <Route path="/vendor" element={
         <ProtectedRoute><RoleRoute role="vendor">
           <DashboardLayout><VendorPanel /></DashboardLayout>
@@ -126,6 +131,12 @@ const App = () => {
       <Route path="/vendor/fleet" element={
         <ProtectedRoute><RoleRoute role="vendor">
           <DashboardLayout><VehiclesPage vendor /></DashboardLayout>
+        </RoleRoute></ProtectedRoute>
+      } />
+
+      <Route path="/vendor/tracking" element={
+        <ProtectedRoute><RoleRoute role="vendor">
+          <DashboardLayout><VendorTrackingPage /></DashboardLayout>
         </RoleRoute></ProtectedRoute>
       } />
 
@@ -141,7 +152,7 @@ const App = () => {
         </RoleRoute></ProtectedRoute>
       } />
 
-      {/* ── Fallback ───────────────────────────────────────────────────────── */}
+      {/* â”€â”€ Fallback â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <Route path="*" element={<Navigate to="/" replace />} />
 
     </Routes>

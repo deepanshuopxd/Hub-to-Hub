@@ -28,7 +28,7 @@ const createOrder = asyncHandler(async (req, res) => {
     amount:   amount * 100,
     currency: 'INR',
     receipt:  `wallet_${req.user._id}_${Date.now()}`,
-    notes:    { userId: req.user._id.toString(), purpose: 'HubDrive Wallet Top-up' },
+    notes:    { userId: req.user._id.toString(), purpose: 'RouteX Wallet Top-up' },
   })
 
   res.status(200).json({
@@ -198,7 +198,7 @@ const withdrawToBank = asyncHandler(async (req, res) => {
       purpose:        'payout',
       queue_if_low_balance: false,
       reference_id:   `withdraw_${user._id}_${Date.now()}`,
-      narration:      'HubDrive Wallet Withdrawal',
+      narration:      'RouteX Wallet Withdrawal',
     })
 
     // Deduct from wallet only after payout created successfully

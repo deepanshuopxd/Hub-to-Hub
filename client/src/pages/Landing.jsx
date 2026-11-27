@@ -94,8 +94,8 @@
 //       <svg viewBox="0 0 100 100" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
 //         <defs>
 //           <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
-//             <stop offset="0%" stopColor="#E8A020" stopOpacity="0.4"/>
-//             <stop offset="100%" stopColor="#E8A020" stopOpacity="0"/>
+//             <stop offset="0%" stopColor="#2EE6C7" stopOpacity="0.4"/>
+//             <stop offset="100%" stopColor="#2EE6C7" stopOpacity="0"/>
 //           </radialGradient>
 //         </defs>
 
@@ -107,7 +107,7 @@
 //           return (
 //             <line key={i}
 //               x1={na.x} y1={na.y} x2={nb.x} y2={nb.y}
-//               stroke={isActive ? '#E8A020' : 'rgba(232,160,32,0.15)'}
+//               stroke={isActive ? '#2EE6C7' : 'rgba(46,230,199,0.15)'}
 //               strokeWidth={isActive ? 0.4 : 0.2}
 //               strokeDasharray={isActive ? 'none' : '1 2'}
 //               style={{ transition: 'stroke 0.5s, stroke-width 0.5s' }}
@@ -121,8 +121,8 @@
 //           const na = getNode(a), nb = getNode(b)
 //           if (!na || !nb) return null
 //           return (
-//             <circle r="1.2" fill="#C93030"
-//               style={{ filter: 'drop-shadow(0 0 2px #C93030)' }}>
+//             <circle r="1.2" fill="#E24B6A"
+//               style={{ filter: 'drop-shadow(0 0 2px #E24B6A)' }}>
 //               <animateMotion dur="2.2s" repeatCount="indefinite"
 //                 path={`M${na.x},${na.y} L${nb.x},${nb.y}`} />
 //             </circle>
@@ -133,13 +133,13 @@
 //         {nodes.map(n => (
 //           <g key={n.id}>
 //             <circle cx={n.x} cy={n.y} r={n.primary ? 3 : 2}
-//               fill="rgba(232,160,32,0.08)" stroke="rgba(232,160,32,0.3)" strokeWidth="0.3">
+//               fill="rgba(46,230,199,0.08)" stroke="rgba(46,230,199,0.3)" strokeWidth="0.3">
 //               <animate attributeName="r" values={`${n.primary?3:2};${n.primary?4:3};${n.primary?3:2}`}
 //                 dur="3s" repeatCount="indefinite" begin={`${Math.random()*2}s`} />
 //             </circle>
-//             <circle cx={n.x} cy={n.y} r={n.primary ? 1.5 : 1} fill="#E8A020" />
+//             <circle cx={n.x} cy={n.y} r={n.primary ? 1.5 : 1} fill="#2EE6C7" />
 //             <text x={n.x} y={n.y - 3} textAnchor="middle"
-//               fontSize="2.8" fill="rgba(244,240,232,0.6)" fontFamily="Space Mono, monospace">
+//               fontSize="2.8" fill="rgba(230,240,243,0.6)" fontFamily="Space Mono, monospace">
 //               {n.label}
 //             </text>
 //           </g>
@@ -177,7 +177,7 @@
 //         style={{
 //           width:      cursorBig ? 40 : 12,
 //           height:     cursorBig ? 40 : 12,
-//           background: '#E8A020',
+//           background: '#2EE6C7',
 //           left:       cursorPos.x,
 //           top:        cursorPos.y,
 //           transform:  'translate(-50%,-50%)',
@@ -196,7 +196,7 @@
 //       <nav className={`fixed top-0 w-full z-50 flex items-center justify-between px-8 py-5 transition-all duration-400
 //         ${scrolled ? 'bg-brand-black/90 backdrop-blur-md border-b border-white/8' : ''}`}>
 //         <span className="font-display text-2xl text-brand-amber tracking-wider">
-//           HUB<span className="text-brand-cream">DRIVE</span>
+//           ROUTE<span className="text-brand-cream">X</span>
 //         </span>
 //         <div className="hidden md:flex items-center gap-8">
 //           {['How it Works', 'For Vendors', 'Features'].map(item => (
@@ -222,14 +222,14 @@
 //       </nav>
 
 //       {/* ── HERO ── */}
-//       <section className="relative min-h-screen flex items-end pb-20 px-8 overflow-hidden">
+//       <section className="relative min-h-screen flex items-end pb-20 pt-24 px-8 overflow-hidden">
 //         {/* Animated grid */}
 //         <div className="absolute inset-0 bg-grid opacity-60" />
 
 //         {/* Radial glow */}
 //         <div className="absolute inset-0"
 //           style={{
-//             background: 'radial-gradient(ellipse 70% 60% at 65% 35%, rgba(232,160,32,0.06) 0%, transparent 70%), radial-gradient(ellipse 40% 40% at 80% 70%, rgba(201,48,48,0.04) 0%, transparent 60%)',
+//             background: 'radial-gradient(ellipse 70% 60% at 65% 35%, rgba(46,230,199,0.06) 0%, transparent 70%), radial-gradient(ellipse 40% 40% at 80% 70%, rgba(226,75,106,0.04) 0%, transparent 60%)',
 //           }}
 //         />
 
@@ -258,7 +258,7 @@
 //               style={{ fontSize: 'clamp(5rem, 12vw, 12rem)' }}>
 //               FROM<br/>
 //               <span className="text-brand-amber">HUB</span><br/>
-//               <span style={{ WebkitTextStroke: '1px rgba(244,240,232,0.4)', color: 'transparent' }}>
+//               <span style={{ WebkitTextStroke: '1px rgba(230,240,243,0.4)', color: 'transparent' }}>
 //                 TO HUB.
 //               </span>
 //             </h1>
@@ -409,7 +409,7 @@
 //           </Reveal>
 
 //           <div className="grid grid-cols-1 md:grid-cols-3 border border-brand-amber/15"
-//             style={{ background: 'rgba(232,160,32,0.05)' }}>
+//             style={{ background: 'rgba(46,230,199,0.05)' }}>
 //             {[
 //               { icon: '🔐', num: 'F—01', title: 'JWT Authentication',      tech: 'JWT · Redux authSlice',    desc: 'Role-based login with automatic redirection. Vendors land on /vendor, customers on /dashboard. Token refresh interceptors built in.' },
 //               { icon: '🚗', num: 'F—02', title: 'Fleet Management',         tech: 'Vendor Dashboard',         desc: 'List vehicles with photos, pricing, and hub location. Track monthly revenue via animated bar charts. Accept or decline bookings live.' },
@@ -570,7 +570,7 @@
 //             </h2>
 //             <p className="text-brand-muted text-base mb-10 max-w-lg mx-auto leading-relaxed">
 //               Whether you're renting for a weekend or listing your fleet,
-//               HubDrive connects you to India's decentralized rental ecosystem.
+//               RouteX connects you to India's decentralized rental ecosystem.
 //             </p>
 //             <div className="flex gap-4 justify-center flex-wrap">
 //               <Link to="/register?role=customer"
@@ -591,7 +591,7 @@
 //       {/* ── FOOTER ── */}
 //       <footer className="border-t border-white/8 px-8 py-8 flex items-center justify-between flex-wrap gap-4">
 //         <span className="font-display text-2xl text-brand-amber tracking-wider">
-//           HUB<span className="text-brand-muted">DRIVE</span>
+//           ROUTE<span className="text-brand-muted">X</span>
 //         </span>
 //         <div className="flex gap-6">
 //           {['How it Works', 'Features', 'For Vendors'].map(item => (
@@ -601,7 +601,7 @@
 //             </a>
 //           ))}
 //         </div>
-//         <p className="font-mono text-xs text-brand-muted">© 2024 HubDrive</p>
+//         <p className="font-mono text-xs text-brand-muted">© 2024 RouteX</p>
 //       </footer>
 
 //       {/* Keyframes injected */}
@@ -723,8 +723,8 @@ const HubNetwork = () => {
       <svg viewBox="0 0 100 100" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
         <defs>
           <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#E8A020" stopOpacity="0.4"/>
-            <stop offset="100%" stopColor="#E8A020" stopOpacity="0"/>
+            <stop offset="0%" stopColor="#2EE6C7" stopOpacity="0.4"/>
+            <stop offset="100%" stopColor="#2EE6C7" stopOpacity="0"/>
           </radialGradient>
         </defs>
 
@@ -736,7 +736,7 @@ const HubNetwork = () => {
           return (
             <line key={i}
               x1={na.x} y1={na.y} x2={nb.x} y2={nb.y}
-              stroke={isActive ? '#E8A020' : 'rgba(232,160,32,0.15)'}
+              stroke={isActive ? '#2EE6C7' : 'rgba(46,230,199,0.15)'}
               strokeWidth={isActive ? 0.4 : 0.2}
               strokeDasharray={isActive ? 'none' : '1 2'}
               style={{ transition: 'stroke 0.5s, stroke-width 0.5s' }}
@@ -750,8 +750,8 @@ const HubNetwork = () => {
           const na = getNode(a), nb = getNode(b)
           if (!na || !nb) return null
           return (
-            <circle r="1.2" fill="#C93030"
-              style={{ filter: 'drop-shadow(0 0 2px #C93030)' }}>
+            <circle r="1.2" fill="#E24B6A"
+              style={{ filter: 'drop-shadow(0 0 2px #E24B6A)' }}>
               <animateMotion dur="2.2s" repeatCount="indefinite"
                 path={`M${na.x},${na.y} L${nb.x},${nb.y}`} />
             </circle>
@@ -762,13 +762,13 @@ const HubNetwork = () => {
         {nodes.map(n => (
           <g key={n.id}>
             <circle cx={n.x} cy={n.y} r={n.primary ? 3 : 2}
-              fill="rgba(232,160,32,0.08)" stroke="rgba(232,160,32,0.3)" strokeWidth="0.3">
+              fill="rgba(46,230,199,0.08)" stroke="rgba(46,230,199,0.3)" strokeWidth="0.3">
               <animate attributeName="r" values={`${n.primary?3:2};${n.primary?4:3};${n.primary?3:2}`}
                 dur="3s" repeatCount="indefinite" begin={`${Math.random()*2}s`} />
             </circle>
-            <circle cx={n.x} cy={n.y} r={n.primary ? 1.5 : 1} fill="#E8A020" />
+            <circle cx={n.x} cy={n.y} r={n.primary ? 1.5 : 1} fill="#2EE6C7" />
             <text x={n.x} y={n.y - 3} textAnchor="middle"
-              fontSize="2.8" fill="rgba(244,240,232,0.6)" fontFamily="Space Mono, monospace">
+              fontSize="2.8" fill="rgba(230,240,243,0.6)" fontFamily="Space Mono, monospace">
               {n.label}
             </text>
           </g>
@@ -806,7 +806,7 @@ const Landing = () => {
         style={{
           width:      cursorBig ? 40 : 12,
           height:     cursorBig ? 40 : 12,
-          background: '#E8A020',
+          background: '#2EE6C7',
           left:       cursorPos.x,
           top:        cursorPos.y,
           transform:  'translate(-50%,-50%)',
@@ -825,7 +825,7 @@ const Landing = () => {
       <nav className={`fixed top-0 w-full z-50 flex items-center justify-between px-8 py-5 transition-all duration-400
         ${scrolled ? 'bg-brand-black/90 backdrop-blur-md border-b border-white/8' : ''}`}>
         <span className="font-display text-2xl text-brand-amber tracking-wider">
-          HUB<span className="text-brand-cream">DRIVE</span>
+          ROUTE<span className="text-brand-cream">X</span>
         </span>
         <div className="hidden md:flex items-center gap-8">
           {['How it Works', 'For Vendors', 'Features'].map(item => (
@@ -851,20 +851,20 @@ const Landing = () => {
       </nav>
 
       {/* ── HERO ── */}
-      <section className="relative min-h-screen flex items-end pb-20 px-8 overflow-hidden">
+      <section className="relative min-h-screen flex items-end pb-20 pt-24 px-8 overflow-hidden">
         {/* Animated grid */}
         <div className="absolute inset-0 bg-grid opacity-60" />
 
         {/* Radial glow */}
         <div className="absolute inset-0"
           style={{
-            background: 'radial-gradient(ellipse 70% 60% at 65% 35%, rgba(232,160,32,0.06) 0%, transparent 70%), radial-gradient(ellipse 40% 40% at 80% 70%, rgba(201,48,48,0.04) 0%, transparent 60%)',
+            background: 'radial-gradient(ellipse 70% 60% at 65% 35%, rgba(46,230,199,0.06) 0%, transparent 70%), radial-gradient(ellipse 40% 40% at 80% 70%, rgba(226,75,106,0.04) 0%, transparent 60%)',
           }}
         />
 
         {/* Giant background text */}
         <div className="absolute top-12 right-0 font-display text-[22vw] text-brand-amber/[0.03] leading-none pointer-events-none select-none">
-          HUB
+          X
         </div>
 
         {/* Map visualization */}
@@ -887,7 +887,7 @@ const Landing = () => {
               style={{ fontSize: 'clamp(5rem, 12vw, 12rem)' }}>
               FROM<br/>
               <span className="text-brand-amber">HUB</span><br/>
-              <span style={{ WebkitTextStroke: '1px rgba(244,240,232,0.4)', color: 'transparent' }}>
+              <span style={{ WebkitTextStroke: '1px rgba(230,240,243,0.4)', color: 'transparent' }}>
                 TO HUB.
               </span>
             </h1>
@@ -1038,7 +1038,7 @@ const Landing = () => {
           </Reveal>
 
           <div className="grid grid-cols-1 md:grid-cols-3 border border-brand-amber/15"
-            style={{ background: 'rgba(232,160,32,0.05)' }}>
+            style={{ background: 'rgba(46,230,199,0.05)' }}>
             {[
               { icon: '🔐', num: 'F—01', title: 'Secure Access',      desc: 'Role-based login system. Vendors seamlessly access their fleet dashboard, while customers land straight onto the booking map.' },
               { icon: '🚗', num: 'F—02', title: 'Fleet Management',   desc: 'List vehicles with photos, pricing, and their current hub location. Track monthly revenue visually and accept or decline bookings effortlessly.' },
@@ -1165,7 +1165,7 @@ const Landing = () => {
             </h2>
             <p className="text-brand-muted text-base mb-10 max-w-lg mx-auto leading-relaxed">
               Whether you're renting for a weekend or listing your fleet,
-              HubDrive connects you to India's decentralized rental ecosystem.
+              RouteX connects you to India's decentralized rental ecosystem.
             </p>
             <div className="flex gap-4 justify-center flex-wrap">
               <Link to="/register?role=customer"
@@ -1186,7 +1186,7 @@ const Landing = () => {
       {/* ── FOOTER ── */}
       <footer className="border-t border-white/8 px-8 py-8 flex items-center justify-between flex-wrap gap-4">
         <span className="font-display text-2xl text-brand-amber tracking-wider">
-          HUB<span className="text-brand-muted">DRIVE</span>
+          ROUTE<span className="text-brand-muted">X</span>
         </span>
         <div className="flex gap-6">
           {['How it Works', 'Features', 'For Vendors'].map(item => (
@@ -1196,7 +1196,7 @@ const Landing = () => {
             </a>
           ))}
         </div>
-        <p className="font-mono text-xs text-brand-muted">© 2024 HubDrive</p>
+        <p className="font-mono text-xs text-brand-muted">© 2024 RouteX</p>
       </footer>
 
       {/* Keyframes injected */}

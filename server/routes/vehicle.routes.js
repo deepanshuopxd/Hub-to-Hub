@@ -5,12 +5,13 @@ const { uploadVehicleImages, handleMulter } = require('../middleware/upload.midd
 const {
   getAllVehicles, getVendorFleet, getAvailableHubs,
   getVehicleById, createVehicle, updateVehicle,
-  toggleAvailability, deleteVehicle,
+  toggleAvailability, deleteVehicle, getVendorFleetTracking,
 } = require('../controllers/vehicle.controller')
 
 // ── Static routes FIRST ───────────────────────────────────────────────────────
 router.get('/hubs',            getAvailableHubs)
 router.get('/vendor/my-fleet', protect, vendorOnly, getVendorFleet)
+router.get('/vendor/tracking', protect, vendorOnly, getVendorFleetTracking)
 
 // ── Collection ────────────────────────────────────────────────────────────────
 router.get ('/', getAllVehicles)

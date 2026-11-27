@@ -17,12 +17,12 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           gutter={8}
           toastOptions={{
             duration: 3500,
-            className: 'toast-hubdrive',
+            className: 'toast-routex',
             success: {
-              iconTheme: { primary: '#E8A020', secondary: '#080808' },
+              iconTheme: { primary: '#2EE6C7', secondary: '#05080C' },
             },
             error: {
-              iconTheme: { primary: '#C93030', secondary: '#F4F0E8' },
+              iconTheme: { primary: '#E24B6A', secondary: '#E6F0F3' },
             },
           }}
         />

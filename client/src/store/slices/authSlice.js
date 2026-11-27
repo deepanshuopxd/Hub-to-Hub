@@ -8,7 +8,7 @@
 //   async (formData, { rejectWithValue }) => {
 //     try {
 //       const { data } = await api.post('/auth/register', formData)
-//       localStorage.setItem('hubdrive_token', data.token)
+//       localStorage.setItem('routex_token', data.token)
 //       return data
 //     } catch (err) {
 //       return rejectWithValue(err.response?.data?.message || 'Registration failed')
@@ -21,7 +21,7 @@
 //   async (credentials, { rejectWithValue }) => {
 //     try {
 //       const { data } = await api.post('/auth/login', credentials)
-//       localStorage.setItem('hubdrive_token', data.token)
+//       localStorage.setItem('routex_token', data.token)
 //       return data
 //     } catch (err) {
 //       return rejectWithValue(err.response?.data?.message || 'Login failed')
@@ -55,7 +55,7 @@
 
 // // ── Initial State ─────────────────────────────────────────────────────────────
 
-// const token = localStorage.getItem('hubdrive_token')
+// const token = localStorage.getItem('routex_token')
 
 // const initialState = {
 //   user:        null,
@@ -77,7 +77,7 @@
 //       state.token      = null
 //       state.isLoggedIn = false
 //       state.error      = null
-//       localStorage.removeItem('hubdrive_token')
+//       localStorage.removeItem('routex_token')
 //     },
 //     clearError: (state) => {
 //       state.error = null
@@ -177,7 +177,7 @@ export const registerUser = createAsyncThunk(
   async (formData, { rejectWithValue }) => {
     try {
       const { data } = await api.post('/auth/register', formData)
-      localStorage.setItem('hubdrive_token', data.token)
+      localStorage.setItem('routex_token', data.token)
       return data
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || 'Registration failed')
@@ -190,7 +190,7 @@ export const loginUser = createAsyncThunk(
   async (credentials, { rejectWithValue }) => {
     try {
       const { data } = await api.post('/auth/login', credentials)
-      localStorage.setItem('hubdrive_token', data.token)
+      localStorage.setItem('routex_token', data.token)
       return data
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || 'Login failed')
@@ -204,7 +204,7 @@ export const registerWithPhone = createAsyncThunk(
   async (payload, { rejectWithValue }) => {
     try {
       const { data } = await api.post('/auth/register-with-phone', payload)
-      localStorage.setItem('hubdrive_token', data.token)
+      localStorage.setItem('routex_token', data.token)
       return data
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || 'Registration failed')
@@ -218,7 +218,7 @@ export const loginWithPhone = createAsyncThunk(
   async ({ firebaseToken, phone }, { rejectWithValue }) => {
     try {
       const { data } = await api.post('/auth/verify-phone', { firebaseToken, phone })
-      localStorage.setItem('hubdrive_token', data.token)
+      localStorage.setItem('routex_token', data.token)
       return data
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || 'Phone login failed')
@@ -232,7 +232,7 @@ export const handleGoogleCallback = createAsyncThunk(
   'auth/googleCallback',
   async (token, { rejectWithValue }) => {
     try {
-      localStorage.setItem('hubdrive_token', token)
+      localStorage.setItem('routex_token', token)
       const { data } = await api.get('/auth/me')
       return { token, user: data.user }
     } catch (err) {
@@ -279,7 +279,7 @@ export const updateWallet = createAsyncThunk(
 )
 
 // ── Initial State ─────────────────────────────────────────────────────────────
-const token = localStorage.getItem('hubdrive_token')
+const token = localStorage.getItem('routex_token')
 
 const initialState = {
   user:           null,
@@ -300,7 +300,7 @@ const authSlice = createSlice({
       state.token      = null
       state.isLoggedIn = false
       state.error      = null
-      localStorage.removeItem('hubdrive_token')
+      localStorage.removeItem('routex_token')
     },
     clearError:      (state) => { state.error = null },
     updateKycStatus: (state, action) => {
@@ -309,7 +309,7 @@ const authSlice = createSlice({
     setToken: (state, action) => {
       state.token      = action.payload
       state.isLoggedIn = true
-      localStorage.setItem('hubdrive_token', action.payload)
+      localStorage.setItem('routex_token', action.payload)
     },
   },
   extraReducers: (builder) => {

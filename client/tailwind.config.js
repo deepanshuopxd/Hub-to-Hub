@@ -8,14 +8,14 @@ export default {
     extend: {
       colors: {
         brand: {
-          amber:   '#E8A020',
-          'amber-dim': '#B87A10',
-          red:     '#C93030',
-          black:   '#080808',
-          slate:   '#1A1A1A',
-          mid:     '#2E2E2E',
-          cream:   '#F4F0E8',
-          muted:   '#888888',
+          amber:   '#2EE6C7',
+          'amber-dim': '#1BB89E',
+          red:     '#E24B6A',
+          black:   '#05080C',
+          slate:   '#0C141C',
+          mid:     '#16202A',
+          cream:   '#E6F0F3',
+          muted:   '#7A8B96',
         },
       },
       fontFamily: {
@@ -39,8 +39,8 @@ export default {
           '100%': { transform: 'translateX(-50%)' },
         },
         pulseRing: {
-          '0%, 100%': { boxShadow: '0 0 0 0 rgba(232,160,32,0.4)' },
-          '50%':      { boxShadow: '0 0 0 8px rgba(232,160,32,0)' },
+          '0%, 100%': { boxShadow: '0 0 0 0 rgba(46,230,199,0.4)' },
+          '50%':      { boxShadow: '0 0 0 8px rgba(46,230,199,0)' },
         },
         gridDrift: {
           '0%':   { backgroundPosition: '0 0' },

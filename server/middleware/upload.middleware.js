@@ -40,7 +40,7 @@
 // const vehicleStorage = new CloudinaryStorage({
 //   cloudinary: cloudinary,
 //   params: async (req, file) => ({
-//     folder: "hubdrive/vehicles",
+//     folder: "routex/vehicles",
 //     allowed_formats: ["jpg", "jpeg", "png", "webp"],
 //     transformation: [
 //       {
@@ -58,7 +58,7 @@
 // const kycStorage = new CloudinaryStorage({
 //   cloudinary: cloudinary,
 //   params: async (req, file) => ({
-//     folder: `hubdrive/kyc/${req.user ? req.user._id : "anon"}`,
+//     folder: `routex/kyc/${req.user ? req.user._id : "anon"}`,
 //     resource_type: file.mimetype === "application/pdf" ? "raw" : "image",
 //     public_id: `${file.fieldname}_${Date.now()}`,
 //   }),

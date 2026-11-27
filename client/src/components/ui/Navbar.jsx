@@ -1,4 +1,4 @@
-// // import { useState } from 'react'
+﻿// // import { useState } from 'react'
 // // import { Link, useLocation } from 'react-router-dom'
 // // import {
 // //   LayoutDashboard, Car, BookOpen, Map,
@@ -10,7 +10,7 @@
 // // import { useSelector } from 'react-redux'
 // // import { selectTotalUnread } from '../../store/slices/chatSlice'
 
-// // // ── Sidebar nav items ────────────────────────────────────────────────────────
+// // // â”€â”€ Sidebar nav items â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 // // const customerNav = [
 // //   { to: '/dashboard',  icon: LayoutDashboard, label: 'Dashboard'  },
@@ -28,7 +28,7 @@
 // //   { to: '/vendor/chat',    icon: MessageSquare,label: 'Messages'    },
 // // ]
 
-// // // ── Component ─────────────────────────────────────────────────────────────────
+// // // â”€â”€ Component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 // // const Navbar = () => {
 // //   const { user, isVendor, handleLogout } = useAuth()
@@ -51,7 +51,7 @@
 // //         {!collapsed && (
 // //           <Link to={isVendor ? '/vendor' : '/dashboard'} className="flex items-center gap-2">
 // //             <span className="font-display text-2xl text-brand-amber tracking-wider">
-// //               HUB<span className="text-brand-cream">DRIVE</span>
+// //               ROUTE<span className="text-brand-cream">X</span>
 // //             </span>
 // //           </Link>
 // //         )}
@@ -188,7 +188,7 @@
 //     location.pathname === to ||
 //     (to !== '/dashboard' && to !== '/vendor' && location.pathname.startsWith(to))
 
-//   // ── Desktop Sidebar ──────────────────────────────────────────────────────
+//   // â”€â”€ Desktop Sidebar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 //   const DesktopSidebar = () => (
 //     <aside className={`
 //       hidden md:flex fixed left-0 top-0 h-screen bg-brand-slate border-r border-white/8
@@ -200,7 +200,7 @@
 //         {!collapsed && (
 //           <Link to={isVendor ? '/vendor' : '/dashboard'} className="flex items-center gap-2">
 //             <span className="font-display text-2xl text-brand-amber tracking-wider">
-//               HUB<span className="text-brand-cream">DRIVE</span>
+//               ROUTE<span className="text-brand-cream">X</span>
 //             </span>
 //           </Link>
 //         )}
@@ -283,12 +283,12 @@
 //     </aside>
 //   )
 
-//   // ── Mobile Top Bar ────────────────────────────────────────────────────────
+//   // â”€â”€ Mobile Top Bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 //   const MobileTopBar = () => (
 //     <header className="md:hidden fixed top-0 left-0 right-0 h-14 bg-brand-slate border-b border-white/8 flex items-center justify-between px-4 z-50">
 //       <Link to={isVendor ? '/vendor' : '/dashboard'}>
 //         <span className="font-display text-xl text-brand-amber tracking-wider">
-//           HUB<span className="text-brand-cream">DRIVE</span>
+//           ROUTE<span className="text-brand-cream">X</span>
 //         </span>
 //       </Link>
 
@@ -363,7 +363,7 @@
 //     </header>
 //   )
 
-//   // ── Mobile Bottom Nav ─────────────────────────────────────────────────────
+//   // â”€â”€ Mobile Bottom Nav â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 //   const MobileBottomNav = () => (
 //     <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-brand-slate border-t border-white/8 z-40 flex">
 //       {navItems.slice(0, 5).map(({ to, icon: Icon, label }) => (
@@ -470,10 +470,11 @@ const customerNav = [
 ]
 
 const vendorNav = [
-  { to: '/vendor',          icon: TrendingUp,    label: 'Overview'  },
-  { to: '/vendor/fleet',    icon: Car,           label: 'Fleet'     },
-  { to: '/vendor/bookings', icon: BookOpen,      label: 'Bookings'  },
-  { to: '/vendor/chat',     icon: MessageSquare, label: 'Messages'  },
+  { to: '/vendor',          icon: TrendingUp,    label: 'Overview'   },
+  { to: '/vendor/fleet',    icon: Car,           label: 'Fleet'      },
+  { to: '/vendor/tracking', icon: Map,           label: 'Live Track' },
+  { to: '/vendor/bookings', icon: BookOpen,      label: 'Bookings'   },
+  { to: '/vendor/chat',     icon: MessageSquare, label: 'Messages'   },
 ]
 
 const Navbar = () => {
@@ -489,7 +490,7 @@ const Navbar = () => {
     location.pathname === to ||
     (to !== '/dashboard' && to !== '/vendor' && location.pathname.startsWith(to))
 
-  // ── Desktop Sidebar ──────────────────────────────────────────────────────
+  // â”€â”€ Desktop Sidebar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const DesktopSidebar = () => (
     <aside className={`
       hidden md:flex fixed left-0 top-0 h-screen bg-brand-slate border-r border-white/8
@@ -501,7 +502,7 @@ const Navbar = () => {
         {!collapsed && (
           <Link to={isVendor ? '/vendor' : '/dashboard'} className="flex items-center gap-2">
             <span className="font-display text-2xl text-brand-amber tracking-wider">
-              HUB<span className="text-brand-cream">DRIVE</span>
+              ROUTE<span className="text-brand-cream">X</span>
             </span>
           </Link>
         )}
@@ -584,12 +585,12 @@ const Navbar = () => {
     </aside>
   )
 
-  // ── Mobile Top Bar ────────────────────────────────────────────────────────
+  // â”€â”€ Mobile Top Bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const MobileTopBar = () => (
     <header className="md:hidden fixed top-0 left-0 right-0 h-14 bg-brand-slate border-b border-white/8 flex items-center justify-between px-4 z-50">
       <Link to={isVendor ? '/vendor' : '/dashboard'}>
         <span className="font-display text-xl text-brand-amber tracking-wider">
-          HUB<span className="text-brand-cream">DRIVE</span>
+          ROUTE<span className="text-brand-cream">X</span>
         </span>
       </Link>
 
@@ -664,7 +665,7 @@ const Navbar = () => {
     </header>
   )
 
-  // ── Mobile Bottom Nav ─────────────────────────────────────────────────────
+  // â”€â”€ Mobile Bottom Nav â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const MobileBottomNav = () => (
     <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-brand-slate border-t border-white/8 z-40 flex">
       {navItems.slice(0, 5).map(({ to, icon: Icon, label }) => (

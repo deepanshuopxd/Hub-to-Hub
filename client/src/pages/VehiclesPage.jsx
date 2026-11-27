@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { Car, Plus, Search, Edit2, Trash2, ArrowRight, MapPin, Building, ArrowLeft } from 'lucide-react'
@@ -214,55 +214,114 @@ const EditVehicleForm = ({ vehicle, onClose }) => {
 }
 
 // ── Vehicle Card (vendor view) ────────────────────────────────────────────────
-const VehicleCard = ({ vehicle, isVendor, onDelete, onEdit }) => (
-  <div className="card border border-white/8 overflow-hidden group">
-    <div className="h-40 bg-brand-mid flex items-center justify-center relative overflow-hidden">
-      {vehicle.images?.length > 0 ? (
-        <img src={vehicle.images[0]} alt={vehicle.make} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-      ) : (
-        <Car size={40} className="text-brand-muted/30" />
-      )}
-      <div className="absolute top-2 left-2">
-        <span className="font-mono text-[10px] tracking-wider uppercase px-2 py-0.5
-          bg-brand-black/60 backdrop-blur-sm text-brand-amber border border-brand-amber/30">
-          {vehicle.category}
-        </span>
-      </div>
-      <div className={"absolute top-2 right-2 w-2 h-2 rounded-full " + (vehicle.isAvailable ? 'bg-green-400' : 'bg-brand-red')} />
-      {/* Relocated badge */}
-      {vehicle.isCurrentlyHere && !vehicle.isOriginallyMine && (
-        <div className="absolute bottom-2 left-2 right-2">
-          <span className="font-mono text-[9px] bg-blue-500/80 text-white px-2 py-0.5 block text-center truncate">
-            From: {vehicle.originalService}
+const VehicleCard = ({ vehicle, isVendor, onDelete, onEdit }) => {
+  const isInTransit = vehicle.activeBooking && (vehicle.activeBooking.status === 'in_transit' || vehicle.activeBooking.status === 'active')
+  const isIncoming = vehicle.isIncoming
+  const isRelocatedHere = vehicle.isCurrentlyHere && !vehicle.isOriginallyMine
+  const isRelocatedAway = vehicle.isOriginallyMine && !vehicle.isCurrentlyHere
+
+  return (
+    <div className="card border border-white/8 overflow-hidden group">
+      <div className="h-40 bg-brand-mid flex items-center justify-center relative overflow-hidden">
+        {vehicle.images?.length > 0 ? (
+          <img src={vehicle.images[0]} alt={vehicle.make} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+        ) : (
+          <Car size={40} className="text-brand-muted/30" />
+        )}
+        <div className="absolute top-2 left-2">
+          <span className="font-mono text-[10px] tracking-wider uppercase px-2 py-0.5
+            bg-brand-black/60 backdrop-blur-sm text-brand-amber border border-brand-amber/30">
+            {vehicle.category}
           </span>
         </div>
-      )}
-    </div>
-    <div className="p-3 sm:p-4">
-      <div className="flex items-start justify-between mb-1 gap-2">
-        <h3 className="font-medium text-brand-cream text-sm sm:text-base truncate">{vehicle.make} {vehicle.model}</h3>
-        <span className="font-display text-lg sm:text-xl text-brand-amber shrink-0">{formatINR(vehicle.pricePerDay)}</span>
-      </div>
-      <p className="font-mono text-xs text-brand-muted mb-0.5">{vehicle.year} · {vehicle.plateNumber}</p>
-      <p className="font-mono text-xs text-brand-muted truncate">{vehicle.currentHub?.name}</p>
+        <div className={"absolute top-2 right-2 w-2 h-2 rounded-full " + (
+          isInTransit ? 'bg-brand-red animate-pulse' :
+          vehicle.isAvailable ? 'bg-green-400' : 'bg-brand-red'
+        )} />
 
-      {isVendor && (
-        <div className="flex gap-2 mt-3">
-          {vehicle.isOriginallyMine !== false && (
-            <button onClick={() => onEdit(vehicle)}
-              className="btn-ghost flex-1 text-xs flex items-center justify-center gap-1 py-1.5">
-              <Edit2 size={11} /> Edit
-            </button>
-          )}
-          <button onClick={() => onDelete(vehicle._id)}
-            className="btn-danger flex-1 text-xs flex items-center justify-center gap-1 py-1.5">
-            <Trash2 size={11} /> Delete
-          </button>
+        {/* Dynamic status banner */}
+        {isIncoming && (
+          <div className="absolute bottom-2 left-2 right-2">
+            <span className="font-mono text-[9px] bg-brand-red/90 text-white px-2 py-0.5 block text-center truncate font-medium animate-pulse">
+              Incoming from {vehicle.activeBooking?.startHub?.city} ({vehicle.originalVendor?.serviceName})
+            </span>
+          </div>
+        )}
+        {!isIncoming && isInTransit && (
+          <div className="absolute bottom-2 left-2 right-2">
+            <span className="font-mono text-[9px] bg-brand-red/90 text-white px-2 py-0.5 block text-center truncate font-medium">
+              In Transit to: {vehicle.activeBooking?.endHub?.city}
+            </span>
+          </div>
+        )}
+        {isRelocatedHere && !isInTransit && (
+          <div className="absolute bottom-2 left-2 right-2">
+            <span className="font-mono text-[9px] bg-teal-600/90 text-white px-2 py-0.5 block text-center truncate font-medium">
+              Relocated from: {vehicle.originalVendor?.serviceName || vehicle.originalService}
+            </span>
+          </div>
+        )}
+        {isRelocatedAway && !isInTransit && (
+          <div className="absolute bottom-2 left-2 right-2">
+            <span className="font-mono text-[9px] bg-sky-500/90 text-white px-2 py-0.5 block text-center truncate font-medium">
+              Relocated to: {vehicle.currentHub?.city || vehicle.currentHub?.name}
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="p-3 sm:p-4">
+        <div className="flex items-start justify-between mb-1 gap-2">
+          <h3 className="font-medium text-brand-cream text-sm sm:text-base truncate">{vehicle.make} {vehicle.model}</h3>
+          <span className="font-display text-lg sm:text-xl text-brand-amber shrink-0">{formatINR(vehicle.pricePerDay)}</span>
         </div>
-      )}
+        <p className="font-mono text-xs text-brand-muted mb-0.5">{vehicle.year} - {vehicle.plateNumber}</p>
+        <p className="font-mono text-xs text-brand-muted truncate flex items-center gap-1">
+          <MapPin size={11} className={isRelocatedAway ? "text-sky-400" : isIncoming ? "text-brand-red" : "text-brand-amber"} />
+          {isInTransit ? `Trip: ${vehicle.activeBooking?.startHub?.city} -> ${vehicle.activeBooking?.endHub?.city}` : (vehicle.currentHub?.name || vehicle.currentHub?.city)}
+        </p>
+
+        {/* Show original vendor detail box if relocated to this hub */}
+        {isRelocatedHere && vehicle.originalVendor && (
+          <div className="mt-2.5 p-2 bg-teal-500/5 border border-teal-500/20 rounded font-mono text-[10px] space-y-0.5">
+            <div className="text-teal-400 font-semibold truncate">
+              Original Service: {vehicle.originalVendor.serviceName}
+            </div>
+            <div className="text-brand-muted truncate">
+              Owner: {vehicle.originalVendor.name} {vehicle.originalVendor.phone ? `- Tel: ${vehicle.originalVendor.phone}` : ''}
+            </div>
+            <div className="text-brand-muted truncate">
+              City: {vehicle.originalVendor.city}
+            </div>
+          </div>
+        )}
+
+        {isVendor && (
+          <div className="space-y-2 mt-3">
+            <Link
+              to={`/vendor/tracking?vehicleId=${vehicle._id}`}
+              className="btn-outline w-full text-xs flex items-center justify-center gap-1.5 py-1.5 text-brand-amber border-brand-amber/30 hover:bg-brand-amber/10"
+            >
+              <MapPin size={11} /> {isInTransit ? 'Track Live Journey' : 'Track Location'}
+            </Link>
+            <div className="flex gap-2">
+              {vehicle.isOriginallyMine !== false && (
+                <button onClick={() => onEdit(vehicle)}
+                  className="btn-ghost flex-1 text-xs flex items-center justify-center gap-1 py-1.5">
+                  <Edit2 size={11} /> Edit
+                </button>
+              )}
+              <button onClick={() => onDelete(vehicle._id)}
+                className="btn-danger flex-1 text-xs flex items-center justify-center gap-1 py-1.5">
+                <Trash2 size={11} /> Delete
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
-  </div>
-)
+  )
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CUSTOMER SECTION — City → Rental Service → Vehicles

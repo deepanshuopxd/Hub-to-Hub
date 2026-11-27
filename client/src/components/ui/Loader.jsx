@@ -19,7 +19,7 @@ const Loader = ({ fullScreen = false, size = 'md', label = '' }) => {
       <div className="fixed inset-0 bg-brand-black flex items-center justify-center z-50">
         <div className="flex flex-col items-center gap-4">
           <span className="font-display text-4xl text-brand-amber tracking-wider">
-            HUB<span className="text-brand-cream">DRIVE</span>
+            ROUTE<span className="text-brand-cream">X</span>
           </span>
           {spinner}
         </div>

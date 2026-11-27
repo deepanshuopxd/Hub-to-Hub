@@ -68,7 +68,7 @@ const HubMap = forwardRef(({
           source: 'route',
           layout: { 'line-join': 'round', 'line-cap': 'round' },
           paint: {
-            'line-color':    '#E8A020',
+            'line-color':    '#2EE6C7',
             'line-width':    2,
             'line-opacity':  0.75,
             'line-dasharray': [2, 3],
@@ -81,7 +81,7 @@ const HubMap = forwardRef(({
           source: 'route',
           layout: { 'line-join': 'round', 'line-cap': 'round' },
           paint: {
-            'line-color':   '#E8A020',
+            'line-color':   '#2EE6C7',
             'line-width':   6,
             'line-opacity': 0.15,
             'line-blur':    4,
@@ -120,9 +120,9 @@ const HubMap = forwardRef(({
         <div style="
           font-family:'Space Mono',monospace;
           font-size:0.62rem;letter-spacing:0.1em;
-          text-transform:uppercase;color:#E8A020;
-          background:#1A1A1A;padding:6px 10px;
-          border:1px solid rgba(232,160,32,0.2);
+          text-transform:uppercase;color:#2EE6C7;
+          background:#0C141C;padding:6px 10px;
+          border:1px solid rgba(46,230,199,0.2);
         ">${hub.name}</div>
       `)
 
@@ -227,8 +227,8 @@ function _makeHubEl(label = '') {
   const dot = document.createElement('div')
   dot.style.cssText = `
     width:16px; height:16px;
-    background:#E8A020; border-radius:50%;
-    box-shadow: 0 0 0 4px rgba(232,160,32,0.2), 0 0 16px rgba(232,160,32,0.4);
+    background:#2EE6C7; border-radius:50%;
+    box-shadow: 0 0 0 4px rgba(46,230,199,0.2), 0 0 16px rgba(46,230,199,0.4);
     transition: transform 0.2s;
   `
   dot.addEventListener('mouseenter', () => dot.style.transform = 'scale(1.5)')
@@ -238,7 +238,7 @@ function _makeHubEl(label = '') {
   const ring = document.createElement('div')
   ring.style.cssText = `
     position:absolute; inset:-6px;
-    border:1px solid rgba(232,160,32,0.3);
+    border:1px solid rgba(46,230,199,0.3);
     border-radius:50%;
     animation: hubPulse 2.5s ease-out infinite;
   `
@@ -252,8 +252,8 @@ function _makeVehicleEl() {
   const el = document.createElement('div')
   el.style.cssText = `
     width:14px; height:14px;
-    background:#C93030; border-radius:50%;
-    box-shadow: 0 0 0 4px rgba(201,48,48,0.2), 0 0 16px rgba(201,48,48,0.6);
+    background:#E24B6A; border-radius:50%;
+    box-shadow: 0 0 0 4px rgba(226,75,106,0.2), 0 0 16px rgba(226,75,106,0.6);
     animation: vehiclePulse 1.5s ease-in-out infinite;
   `
   return el

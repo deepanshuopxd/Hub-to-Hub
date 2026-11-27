@@ -17,8 +17,8 @@ const VehicleMarker = ({ map, coords, bookingId, status = 'active', label = '', 
 
   // Colour by status
   const colorMap = {
-    active:     '#C93030',
-    in_transit: '#E8A020',
+    active:     '#E24B6A',
+    in_transit: '#2EE6C7',
     completed:  '#22c55e',
   }
   const color = colorMap[status] || colorMap.active
@@ -64,7 +64,7 @@ const VehicleMarker = ({ map, coords, bookingId, status = 'active', label = '', 
               <div style="
                 font-family:'Space Mono',monospace;font-size:0.6rem;
                 letter-spacing:0.1em;text-transform:uppercase;
-                color:${color};background:#1A1A1A;
+                color:${color};background:#0C141C;
                 padding:5px 9px;border:1px solid ${color}33;
               ">${label}</div>
             `)

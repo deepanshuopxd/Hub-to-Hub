@@ -14,7 +14,7 @@ const api = axios.create({
 // ── Request interceptor: attach JWT ──────────────────────────────────────────
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('hubdrive_token')
+    const token = localStorage.getItem('routex_token')
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
@@ -28,7 +28,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('hubdrive_token')
+      localStorage.removeItem('routex_token')
       // Redirect to login only if not already there
       if (!window.location.pathname.includes('/login')) {
         window.location.href = '/login'

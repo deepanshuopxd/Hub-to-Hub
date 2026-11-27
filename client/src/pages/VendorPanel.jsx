@@ -1,7 +1,7 @@
-// import { useEffect, useState } from 'react'
+﻿// import { useEffect, useState } from 'react'
 // import { Link } from 'react-router-dom'
 // import { useDispatch, useSelector } from 'react-redux'
-// import { Car, BookOpen, TrendingUp, Clock, ArrowRight, CheckCircle, Plus } from 'lucide-react'
+// import { Car, BookOpen, TrendingUp, Clock, ArrowRight, CheckCircle, Plus, Map } from 'lucide-react'
 // import { fetchVendorVehicles, selectVendorFleet } from '../store/slices/vehicleSlice'
 // import { fetchVendorBookings, selectVendorBookings, updateBookingStatus } from '../store/slices/bookingSlice'
 // import { useAuth } from '../hooks/useAuth'
@@ -38,7 +38,7 @@
 //   const pending      = bookings.filter(b => ['pending', 'awaiting_destination_vendor'].includes(b.status))
 //   const active       = bookings.filter(b => ['active', 'in_transit', 'dropped_at_destination', 'completed_by_destination'].includes(b.status))
 
-//   // ── Accept / Decline from modal ───────────────────────────────────────────
+//   // â”€â”€ Accept / Decline from modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 //   // Open BookingDetailModal instead of direct accept/decline
 //   // The modal handles the new approval flow with destination vendor selection
 //   const handleAccept = (id) => {
@@ -52,7 +52,7 @@
 //     <>
 //       <div className="space-y-5 sm:space-y-8 animate-[fadeUp_0.5s_ease_forwards]">
 
-//         {/* ── Header ───────────────────────────────────────────────────────── */}
+//         {/* â”€â”€ Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
 //         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
 //           <div>
 //             <span className="section-eyebrow">Vendor Dashboard</span>
@@ -66,7 +66,7 @@
 //           </Link>
 //         </div>
 
-//         {/* ── Stats ────────────────────────────────────────────────────────── */}
+//         {/* â”€â”€ Stats â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
 //         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
 //           {[
 //             { icon: TrendingUp, label: 'Revenue',  value: formatINR(totalRevenue), color: 'text-brand-amber', border: 'border-brand-amber/20', bg: 'bg-brand-amber/5' },
@@ -82,7 +82,7 @@
 //           ))}
 //         </div>
 
-//         {/* ── Revenue Chart ─────────────────────────────────────────────────── */}
+//         {/* â”€â”€ Revenue Chart â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
 //         <div className="card p-4 sm:p-6 border border-white/8">
 //           <div className="flex items-center justify-between mb-4 sm:mb-6 gap-2">
 //             <h2 className="font-display text-xl sm:text-2xl text-brand-cream">Monthly Revenue</h2>
@@ -102,7 +102,7 @@
 //           </div>
 //         </div>
 
-//         {/* ── Bottom Grid ───────────────────────────────────────────────────── */}
+//         {/* â”€â”€ Bottom Grid â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
 //         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
 
 //           {/* Pending Requests */}
@@ -120,7 +120,7 @@
 //             ) : (
 //               <div className="space-y-3">
 //                 {pending.slice(0, 5).map(booking => (
-//                   // ── Clickable card opens detail modal ──
+//                   // â”€â”€ Clickable card opens detail modal â”€â”€
 //                   <button
 //                     key={booking._id}
 //                     onClick={() => setSelected(booking)}
@@ -204,7 +204,7 @@
 //         </div>
 //       </div>
 
-//       {/* ── Booking Detail Modal ─────────────────────────────────────────────── */}
+//       {/* â”€â”€ Booking Detail Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
 //       {selected && (
 //         <BookingDetailModal
 //           booking={selected}
@@ -241,7 +241,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
-import { Car, BookOpen, TrendingUp, Clock, ArrowRight, CheckCircle, Plus } from 'lucide-react'
+import { Car, BookOpen, TrendingUp, Clock, ArrowRight, CheckCircle, Plus, Map } from 'lucide-react'
 import { fetchVendorVehicles, selectVendorFleet } from '../store/slices/vehicleSlice'
 import { fetchVendorBookings, selectVendorBookings } from '../store/slices/bookingSlice'
 import { useAuth } from '../hooks/useAuth'
@@ -291,9 +291,14 @@ const VendorPanel = () => {
             </h1>
             <p className="text-brand-muted text-sm mt-1">Welcome back, {user?.name}</p>
           </div>
-          <Link to="/vendor/fleet" className="btn-primary flex items-center gap-2 self-start whitespace-nowrap">
-            <Plus size={16} /> Add Vehicle
-          </Link>
+          <div className="flex items-center gap-2 self-start flex-wrap">
+            <Link to="/vendor/tracking" className="btn-outline flex items-center gap-1.5 text-xs py-2 px-3 border-brand-amber/30 text-brand-amber hover:bg-brand-amber/10">
+              <Map size={14} /> Live Track Fleet
+            </Link>
+            <Link to="/vendor/fleet" className="btn-primary flex items-center gap-2 whitespace-nowrap">
+              <Plus size={16} /> Add Vehicle
+            </Link>
+          </div>
         </div>
 
         {/* Stats */}

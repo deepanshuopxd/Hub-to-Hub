@@ -23,7 +23,7 @@ export const useMapbox = ({ container, center = [72.87, 19.07], zoom = 7 }) => {
 
     // Custom dark overlay
     mapRef.current.on('load', () => {
-      mapRef.current.setPaintProperty('background', 'background-color', '#080808')
+      mapRef.current.setPaintProperty('background', 'background-color', '#05080C')
     })
 
     return () => {
@@ -42,10 +42,10 @@ export const useMapbox = ({ container, center = [72.87, 19.07], zoom = 7 }) => {
     el.className = 'hub-marker'
     el.style.cssText = `
       width: 18px; height: 18px;
-      background: #E8A020;
+      background: #2EE6C7;
       border-radius: 50%;
-      border: 2px solid rgba(232,160,32,0.4);
-      box-shadow: 0 0 0 6px rgba(232,160,32,0.12), 0 0 20px rgba(232,160,32,0.3);
+      border: 2px solid rgba(46,230,199,0.4);
+      box-shadow: 0 0 0 6px rgba(46,230,199,0.12), 0 0 20px rgba(46,230,199,0.3);
       cursor: pointer;
       transition: transform 0.2s;
     `
@@ -59,10 +59,10 @@ export const useMapbox = ({ container, center = [72.87, 19.07], zoom = 7 }) => {
           font-size:0.65rem;
           letter-spacing:0.1em;
           text-transform:uppercase;
-          color:#E8A020;
-          background:#1A1A1A;
+          color:#2EE6C7;
+          background:#0C141C;
           padding:0.5rem 0.8rem;
-          border:1px solid rgba(232,160,32,0.2);
+          border:1px solid rgba(46,230,199,0.2);
         ">${hub.name}</div>
       `)
 
@@ -81,10 +81,10 @@ export const useMapbox = ({ container, center = [72.87, 19.07], zoom = 7 }) => {
     const el = document.createElement('div')
     el.style.cssText = `
       width: 14px; height: 14px;
-      background: #C93030;
+      background: #E24B6A;
       border-radius: 50%;
-      border: 2px solid rgba(201,48,48,0.4);
-      box-shadow: 0 0 0 4px rgba(201,48,48,0.15), 0 0 16px rgba(201,48,48,0.5);
+      border: 2px solid rgba(226,75,106,0.4);
+      box-shadow: 0 0 0 4px rgba(226,75,106,0.15), 0 0 16px rgba(226,75,106,0.5);
       animation: pulse-vehicle 1.5s ease-in-out infinite;
     `
 
@@ -128,7 +128,7 @@ export const useMapbox = ({ container, center = [72.87, 19.07], zoom = 7 }) => {
       source: 'route',
       layout: { 'line-join': 'round', 'line-cap': 'round' },
       paint: {
-        'line-color': '#E8A020',
+        'line-color': '#2EE6C7',
         'line-width': 2,
         'line-opacity': 0.7,
         'line-dasharray': [2, 3],

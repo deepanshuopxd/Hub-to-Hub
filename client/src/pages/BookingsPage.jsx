@@ -1,4 +1,4 @@
-// import { useEffect, useState } from 'react'
+﻿// import { useEffect, useState } from 'react'
 // import { Link } from 'react-router-dom'
 // import { useDispatch, useSelector } from 'react-redux'
 // import {
@@ -20,7 +20,7 @@
 // import api     from '../services/api'
 // import toast   from 'react-hot-toast'
 
-// // ── Deposit release modal ─────────────────────────────────────────────────────
+// // â”€â”€ Deposit release modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // const DepositReleaseModal = ({ booking, onClose, onReleased }) => {
 //   const dispatch = useDispatch()
 //   const [deduct,      setDeduct]      = useState('')
@@ -68,7 +68,7 @@
 //           </div>
 
 //           <div>
-//             <label className="input-label">Damage Deduction (₹) <span className="text-brand-muted">(0 for full refund)</span></label>
+//             <label className="input-label">Damage Deduction (â‚¹) <span className="text-brand-muted">(0 for full refund)</span></label>
 //             <input type="number" value={deduct} onChange={e => setDeduct(e.target.value)}
 //               placeholder="0" min="0" max={booking.depositAmount} className="input-field" />
 //           </div>
@@ -111,7 +111,7 @@
 //   )
 // }
 
-// // ── Booking card ──────────────────────────────────────────────────────────────
+// // â”€â”€ Booking card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // const BookingCard = ({ b, isVendorView, onRefresh }) => {
 //   const dispatch = useDispatch()
 //   const { user } = useAuth()
@@ -211,7 +211,7 @@
 //             </div>
 //           </div>
 
-//           {/* ── Actions ─────────────────────────────────────────────────────── */}
+//           {/* â”€â”€ Actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
 //           <div className="flex gap-2 mt-4 flex-wrap">
 //             {/* Track */}
 //             {['active','in_transit'].includes(b.status) && (
@@ -225,7 +225,7 @@
 //               <MessageSquare size={12} /> Chat
 //             </Link>
 
-//             {/* ── SOURCE VENDOR actions ─────────────────────────────────── */}
+//             {/* â”€â”€ SOURCE VENDOR actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
 //             {isStartV && b.status === 'pending' && (
 //               <Link to={`/vendor/bookings`}
 //                 className="btn-primary text-xs py-2 px-3">
@@ -239,7 +239,7 @@
 //               </button>
 //             )}
 
-//             {/* ── DESTINATION VENDOR actions ────────────────────────────── */}
+//             {/* â”€â”€ DESTINATION VENDOR actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
 //             {isEndV && b.status === 'awaiting_destination_vendor' && (
 //               <>
 //                 <button onClick={() => doAction('end-vendor-action', { action: 'approve' })}
@@ -259,7 +259,7 @@
 //               </button>
 //             )}
 
-//             {/* ── CUSTOMER actions ──────────────────────────────────────── */}
+//             {/* â”€â”€ CUSTOMER actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
 //             {!isVendorView && b.status === 'active' && (
 //               <button onClick={() => doAction('status', { status: 'in_transit' })}
 //                 disabled={acting} className="btn-primary text-xs py-2 px-3">
@@ -343,7 +343,7 @@
 //   )
 // }
 
-// // ── Page ──────────────────────────────────────────────────────────────────────
+// // â”€â”€ Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // const BookingsPage = ({ vendor = false }) => {
 //   const dispatch     = useDispatch()
 //   const { isVendor } = useAuth()
@@ -450,7 +450,7 @@ import Loader  from '../components/ui/Loader'
 import api     from '../services/api'
 import toast   from 'react-hot-toast'
 
-// ── Deposit release modal ─────────────────────────────────────────────────────
+// â”€â”€ Deposit release modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const DepositReleaseModal = ({ booking, onClose, onReleased }) => {
   const dispatch = useDispatch()
   const [deduct,      setDeduct]      = useState('')
@@ -498,7 +498,7 @@ const DepositReleaseModal = ({ booking, onClose, onReleased }) => {
           </div>
 
           <div>
-            <label className="input-label">Damage Deduction (₹) <span className="text-brand-muted">(0 for full refund)</span></label>
+            <label className="input-label">Damage Deduction (â‚¹) <span className="text-brand-muted">(0 for full refund)</span></label>
             <input type="number" value={deduct} onChange={e => setDeduct(e.target.value)}
               placeholder="0" min="0" max={booking.depositAmount} className="input-field" />
           </div>
@@ -541,7 +541,7 @@ const DepositReleaseModal = ({ booking, onClose, onReleased }) => {
   )
 }
 
-// ── Booking card ──────────────────────────────────────────────────────────────
+// â”€â”€ Booking card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const BookingCard = ({ b, isVendorView, onRefresh }) => {
   const dispatch = useDispatch()
   const { user } = useAuth()
@@ -642,11 +642,11 @@ const BookingCard = ({ b, isVendorView, onRefresh }) => {
             </div>
           </div>
 
-          {/* ── Actions ─────────────────────────────────────────────────────── */}
+          {/* â”€â”€ Actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           <div className="flex gap-2 mt-4 flex-wrap">
             {/* Track */}
             {['active','in_transit'].includes(b.status) && (
-              <Link to={`/tracking/${b._id}`} className="btn-ghost text-xs flex items-center gap-1 py-2">
+              <Link to={isVendorView ? `/vendor/tracking?bookingId=${b._id}` : `/tracking/${b._id}`} className="btn-ghost text-xs flex items-center gap-1 py-2">
                 <Map size={12} /> Track
               </Link>
             )}
@@ -656,7 +656,7 @@ const BookingCard = ({ b, isVendorView, onRefresh }) => {
               <MessageSquare size={12} /> Chat
             </Link>
 
-            {/* ── SOURCE VENDOR actions ─────────────────────────────────── */}
+            {/* â”€â”€ SOURCE VENDOR actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
             {isStartV && b.status === 'pending' && (
               <button onClick={() => setShowReview(true)}
                 className="btn-primary text-xs py-2 px-3">
@@ -670,7 +670,7 @@ const BookingCard = ({ b, isVendorView, onRefresh }) => {
               </button>
             )}
 
-            {/* ── DESTINATION VENDOR actions ────────────────────────────── */}
+            {/* â”€â”€ DESTINATION VENDOR actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
             {isEndV && b.status === 'awaiting_destination_vendor' && (
               <>
                 <button onClick={() => doAction('end-vendor-action', { action: 'approve' })}
@@ -690,7 +690,7 @@ const BookingCard = ({ b, isVendorView, onRefresh }) => {
               </button>
             )}
 
-            {/* ── CUSTOMER actions ──────────────────────────────────────── */}
+            {/* â”€â”€ CUSTOMER actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
             {!isVendorView && b.status === 'active' && (
               <button onClick={() => doAction('status', { status: 'in_transit' })}
                 disabled={acting} className="btn-primary text-xs py-2 px-3">
@@ -781,7 +781,7 @@ const BookingCard = ({ b, isVendorView, onRefresh }) => {
   )
 }
 
-// ── Page ──────────────────────────────────────────────────────────────────────
+// â”€â”€ Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const BookingsPage = ({ vendor = false }) => {
   const dispatch     = useDispatch()
   const { isVendor } = useAuth()

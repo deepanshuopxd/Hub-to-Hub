@@ -1,7 +1,7 @@
-// const Booking = require('../models/Booking.model')
+﻿// const Booking = require('../models/Booking.model')
 // const Vehicle = require('../models/Vehicle.model')
 
-// // ── Tracking Socket ───────────────────────────────────────────────────────────
+// // â”€â”€ Tracking Socket â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // // USP Feature: vehicles stream their GPS in real time as they move hub-to-hub.
 // // Customers watch their rented car travel on the Mapbox map.
 // // Vendors see their entire fleet's live positions.
@@ -9,7 +9,7 @@
 // const initTrackingSocket = (io, socket) => {
 //   const user = socket.user
 
-//   // ── Subscribe to a booking's live tracking ────────────────────────────────
+//   // â”€â”€ Subscribe to a booking's live tracking â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 //   socket.on('track_booking', async ({ bookingId }) => {
 //     try {
 //       const booking = await Booking.findById(bookingId)
@@ -40,7 +40,7 @@
 //     }
 //   })
 
-//   // ── Vendor / driver pushes GPS update ────────────────────────────────────
+//   // â”€â”€ Vendor / driver pushes GPS update â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 //   // In production this would come from a mobile app
 //   // For demo: client simulates movement with requestAnimationFrame
 //   socket.on('push_location', async ({ bookingId, lat, lng }) => {
@@ -72,16 +72,16 @@
 //         status:    booking.status,
 //       })
 //     } catch (err) {
-//       // Silent fail — GPS updates are high frequency
+//       // Silent fail ── GPS updates are high frequency
 //     }
 //   })
 
-//   // ── Stop tracking ─────────────────────────────────────────────────────────
+//   // â”€â”€ Stop tracking â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 //   socket.on('stop_tracking', ({ bookingId }) => {
 //     socket.leave(`track_${bookingId}`)
 //   })
 
-//   // ── Vendor: subscribe to all fleet positions ──────────────────────────────
+//   // â”€â”€ Vendor: subscribe to all fleet positions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 //   // USP: vendor sees every vehicle in the network on the map
 //   socket.on('track_fleet', async () => {
 //     if (user.role !== 'center_admin') return
@@ -121,8 +121,13 @@ const initTrackingSocket = (io, socket) => {
         .populate('vehicle', 'owner lastKnownPosition')
       if (!booking) return
 
-      const isCustomer = booking.user.toString()           === user._id.toString()
-      const isVendor   = booking.vehicle?.owner?.toString()=== user._id.toString()
+      const uid = user._id.toString()
+      const isCustomer = booking.user?.toString() === uid
+      const isVendor = [
+        booking.startVendor?.toString(),
+        booking.endVendor?.toString(),
+        booking.vehicle?.owner?.toString(),
+      ].filter(Boolean).includes(uid)
       if (!isCustomer && !isVendor) return
 
       socket.join(`track_${bookingId}`)
@@ -172,7 +177,7 @@ const initTrackingSocket = (io, socket) => {
         status:    booking.status,
       })
     } catch {
-      // High-frequency event — fail silently
+      // High-frequency event ── fail silently
     }
   })
 
@@ -185,8 +190,14 @@ const initTrackingSocket = (io, socket) => {
   socket.on('track_fleet', async () => {
     if (user.role !== 'center_admin') return
     try {
-      const vehicles = await Vehicle.find({ owner: user._id, isActive: true })
-        .select('make model plateNumber currentHub lastKnownPosition isAvailable')
+      const vehicles = await Vehicle.find({
+        isActive: true,
+        $or: [
+          { owner: user._id },
+          { 'homeService.vendorId': user._id },
+          { 'currentHub.vendorId': user._id },
+        ],
+      }).select('make model plateNumber category images currentHub homeService lastKnownPosition isAvailable')
       socket.emit('fleet_positions', { vehicles })
       socket.join(`fleet_${user._id}`)
     } catch {

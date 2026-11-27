@@ -103,7 +103,7 @@ const Register = () => {
   const handleGoogleRegister = () => {
     const apiBase = import.meta.env.VITE_API_BASE_URL?.replace('/api', '') ||
                     `http://${window.location.hostname}:5000`
-    window.location.href = `${apiBase}/api/auth/google`
+    window.location.href = `${apiBase}/api/auth/google?client_origin=${encodeURIComponent(window.location.origin)}`
   }
 
   // ── OTP step ──────────────────────────────────────────────────────────────
@@ -113,7 +113,7 @@ const Register = () => {
         <div id="recaptcha-container" />
         <div className="w-full max-w-md animate-[fadeUp_0.4s_ease_forwards]">
           <div className="text-center mb-8">
-            <span className="font-display text-4xl text-brand-amber">HUB<span className="text-brand-cream">DRIVE</span></span>
+            <span className="font-display text-4xl text-brand-amber">ROUTE<span className="text-brand-cream">X</span></span>
           </div>
           <div className="card p-8 border border-white/10">
             <h1 className="font-display text-3xl text-brand-cream mb-2">Verify Phone</h1>
@@ -158,7 +158,7 @@ const Register = () => {
         <div className="text-center mb-8">
           <Link to="/">
             <span className="font-display text-4xl text-brand-amber tracking-wider">
-              HUB<span className="text-brand-cream">DRIVE</span>
+              ROUTE<span className="text-brand-cream">X</span>
             </span>
           </Link>
           <p className="font-mono text-xs text-brand-muted mt-2 tracking-widest uppercase">

@@ -28,3 +28,4 @@ client/dist
 
 
 server/config/firebase_service_account.json
+server/config/firebase-service-account.json

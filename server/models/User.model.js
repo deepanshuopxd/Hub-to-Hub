@@ -20,13 +20,20 @@ const userSchema = new mongoose.Schema(
     },
     phone: {
       type:     String,
-      required: [true, 'Phone is required'],
+      required: function() { return !this.googleId },
       trim:     true,
-      match:    [/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number'],
+      validate: {
+        validator: function(v) {
+          if (!v) return Boolean(this.googleId)
+          if (typeof v === 'string' && v.startsWith('google_')) return true
+          return /^[6-9]\d{9}$/.test(v)
+        },
+        message: 'Enter a valid 10-digit Indian mobile number',
+      },
     },
     password: {
       type:      String,
-      required:  function() { return !this.googleId },  // not required for OAuth users
+      required:  function() { return !this.googleId && this.authProvider !== 'phone' && !this.isPhoneVerified },
       minlength: [6, 'Password must be at least 6 characters'],
       select:    false,
     },
@@ -35,7 +42,7 @@ const userSchema = new mongoose.Schema(
     googleId:   { type: String, default: null, sparse: true },
     authProvider: {
       type:    String,
-      enum:    ['local', 'google'],
+      enum:    ['local', 'google', 'phone'],
       default: 'local',
     },
 

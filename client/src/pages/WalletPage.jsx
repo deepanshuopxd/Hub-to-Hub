@@ -169,10 +169,10 @@ const WalletPage = () => {
         amount:      data.amount,
         currency:    data.currency,
         order_id:    data.orderId,
-        name:        'HubDrive',
+        name:        'RouteX',
         description: 'Wallet Top-up',
         prefill:     { name: user?.name, email: user?.email, contact: user?.phone },
-        theme:       { color: '#E8A020' },
+        theme:       { color: '#2EE6C7' },
         handler: async (response) => {
           try {
             const verify = await api.post('/payment/verify', {

@@ -1,7 +1,7 @@
 {
-  "name": "hubdrive-server",
+  "name": "routex-server",
   "version": "1.0.0",
-  "description": "HubDrive Backend — Hub-to-Hub Vehicle Rental Platform",
+  "description": "RouteX Backend — Hub-to-Hub Vehicle Rental Platform",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

@@ -1,4 +1,4 @@
-const Booking            = require('../models/Booking.model')
+﻿const Booking            = require('../models/Booking.model')
 const Vehicle            = require('../models/Vehicle.model')
 const User               = require('../models/User.model')
 const { calculatePrice } = require('../utils/calculatePrice')
@@ -6,7 +6,7 @@ const { calculatePrice } = require('../utils/calculatePrice')
 const asyncHandler = (fn) => (req, res, next) =>
   Promise.resolve(fn(req, res, next)).catch(next)
 
-// ── Helper: populate booking fully ───────────────────────────────────────────
+// â”€â”€ Helper: populate booking fully â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const populateBooking = (query) =>
   query
     .populate('vehicle',     'make model year plateNumber images currentHub securityDeposit homeService owner')
@@ -14,7 +14,7 @@ const populateBooking = (query) =>
     .populate('startVendor', 'name email phone rentalService')
     .populate('endVendor',   'name email phone rentalService')
 
-// ── Helper: check if user is a party ─────────────────────────────────────────
+// â”€â”€ Helper: check if user is a party â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const isParty = (booking, userId) => {
   const uid = userId.toString()
   return [
@@ -26,7 +26,12 @@ const isParty = (booking, userId) => {
 }
 
 // ─── POST /api/bookings ───────────────────────────────────────────────────────
-// Customer creates booking — goes to startVendor first
+// Customer creates booking:
+//   - Atomic vehicle lock via findOneAndUpdate (CAS) guarantees that
+//     no two concurrent requests can book the same vehicle simultaneously.
+//   - Atomic wallet deduction with $gte balance check ensures no overdrawing.
+//   - Automated rollback if payment or booking insert fails.
+//   - Universal compatibility across both standalone MongoDB and replica sets.
 const createBooking = asyncHandler(async (req, res) => {
   const {
     vehicleId,
@@ -43,98 +48,156 @@ const createBooking = asyncHandler(async (req, res) => {
 
   const start = new Date(startDateTime)
   const end   = new Date(endDateTime)
-  if (start >= end)    return res.status(400).json({ message: 'End time must be after start time' })
+  if (start >= end)       return res.status(400).json({ message: 'End time must be after start time' })
   if (start < new Date()) return res.status(400).json({ message: 'Start time cannot be in the past' })
 
-  const vehicle = await Vehicle.findById(vehicleId).populate('owner', 'name _id email phone rentalService')
-  if (!vehicle || !vehicle.isActive)  return res.status(404).json({ message: 'Vehicle not found' })
-  if (!vehicle.isAvailable)           return res.status(400).json({ message: 'Vehicle is currently unavailable' })
+  // ── 1. Atomic vehicle lock (Compare-And-Swap) ──────────────────────────────
+  // Only matches if isAvailable: true AND isActive: true.
+  // MongoDB document-level write lock ensures exactly ONE concurrent request wins.
+  const lockedVehicle = await Vehicle.findOneAndUpdate(
+    { _id: vehicleId, isAvailable: true, isActive: true },
+    { $set: { isAvailable: false } },
+    { new: true }
+  ).populate('owner', 'name _id email phone rentalService')
 
-  const isAvailable = await Booking.isVehicleAvailable(vehicleId, startDateTime, endDateTime)
-  if (!isAvailable) return res.status(409).json({ message: 'Vehicle already booked for this period' })
+  if (!lockedVehicle) {
+    return res.status(409).json({ message: 'Vehicle is no longer available — someone else just booked it' })
+  }
 
-  const customer = await User.findById(req.user._id)
-  const pricing  = calculatePrice(
-    vehicle.pricePerDay, startDateTime, endDateTime,
-    startHub, endHub, vehicle.securityDeposit,
+  // ── 2. Time-slot conflict check ─────────────────────────────────────────────
+  const slotFree = await Booking.isVehicleAvailable(vehicleId, startDateTime, endDateTime)
+  if (!slotFree) {
+    // Release the vehicle lock
+    await Vehicle.findByIdAndUpdate(vehicleId, { $set: { isAvailable: true } })
+    return res.status(409).json({ message: 'Vehicle is already booked for this time period' })
+  }
+
+  // ── 3. Calculate pricing ────────────────────────────────────────────────────
+  const pricing = calculatePrice(
+    lockedVehicle.pricePerDay, startDateTime, endDateTime,
+    startHub, endHub, lockedVehicle.securityDeposit,
   )
+  const totalRequired   = pricing.rentalCost + pricing.deposit
+  const currentVendorId = lockedVehicle.currentHub?.vendorId || lockedVehicle.owner._id
 
-  const totalRequired = pricing.rentalCost + pricing.deposit
-
+  // ── 4. Atomic wallet deduction ──────────────────────────────────────────────
+  let customerName
   if (paymentMethod === 'wallet') {
-    if (customer.wallet.balance < totalRequired) {
+    const updatedCustomer = await User.findOneAndUpdate(
+      {
+        _id:              req.user._id,
+        'wallet.balance': { $gte: totalRequired },
+      },
+      {
+        $inc: {
+          'wallet.balance': -totalRequired,
+          'wallet.locked':  +pricing.deposit,
+        },
+      },
+      { new: true }
+    )
+
+    if (!updatedCustomer) {
+      // Revert vehicle lock
+      await Vehicle.findByIdAndUpdate(vehicleId, { $set: { isAvailable: true } })
       return res.status(400).json({
-        message:       `Insufficient balance. Need ₹${totalRequired} (₹${pricing.rentalCost} rental + ₹${pricing.deposit} deposit).`,
-        walletBalance: customer.wallet.balance,
+        message:       `Insufficient wallet balance. Need ₹${totalRequired} (₹${pricing.rentalCost} rental + ₹${pricing.deposit} deposit).`,
+        walletBalance: req.user.wallet?.balance || 0,
         totalRequired,
       })
     }
-    customer.wallet.balance -= pricing.rentalCost
-    await customer.lockDeposit(pricing.deposit)
+    customerName = updatedCustomer.name
+  } else {
+    const customer = await User.findById(req.user._id)
+    customerName = customer?.name || 'Customer'
   }
 
-  vehicle.isAvailable = false
-  await vehicle.save()
+  // ── 5. Resolve current vendor & hub info ────────────────────────────────────
+  const currentVendor = await User.findById(currentVendorId)
+    .select('name _id email phone rentalService')
 
   const startHubData = {
-    name:          startHub.name          || startHub.city,
-    city:          startHub.city          || startHub.name,
-    address:       startHub.address       || '',
-    lat:           startHub.lat           || 0,
-    lng:           startHub.lng           || 0,
-    vendorId:      vehicle.owner._id,
-    rentalService: vehicle.owner.rentalService?.name || startHub.name,
+    name:          lockedVehicle.currentHub?.name          || startHub.name    || startHub.city,
+    city:          lockedVehicle.currentHub?.city          || startHub.city    || startHub.name,
+    address:       lockedVehicle.currentHub?.address       || startHub.address || '',
+    lat:           lockedVehicle.currentHub?.lat           || startHub.lat     || 0,
+    lng:           lockedVehicle.currentHub?.lng           || startHub.lng     || 0,
+    vendorId:      currentVendor?._id || lockedVehicle.owner._id,
+    rentalService: currentVendor?.rentalService?.name || lockedVehicle.currentHub?.rentalService || startHub.name,
   }
 
   const endHubData = {
-    name:          endHub.name          || endHub.city,
-    city:          endHub.city          || endHub.name,
-    address:       endHub.address       || '',
-    lat:           endHub.lat           || 0,
-    lng:           endHub.lng           || 0,
-    vendorId:      null,          // set later when startVendor assigns endVendor
+    name:          endHub.name    || endHub.city,
+    city:          endHub.city    || endHub.name,
+    address:       endHub.address || '',
+    lat:           endHub.lat     || 0,
+    lng:           endHub.lng     || 0,
+    vendorId:      null,
     rentalService: null,
   }
 
-  const booking = await Booking.create({
-    user:          req.user._id,
-    vehicle:       vehicleId,
-    startVendor:   vehicle.owner._id,
-    endVendor:     null,
-    startHub:      startHubData,
-    endHub:        endHubData,
-    startDateTime: start,
-    endDateTime:   end,
-    startDate:     start,
-    endDate:       end,
-    pricePerDay:   vehicle.pricePerDay,
-    rentalCost:    pricing.rentalCost,
-    depositAmount: pricing.deposit,
-    platformFee:   pricing.platformFee,
-    totalPrice:    pricing.totalPrice,
-    paymentMethod,
-    paymentStatus: paymentMethod === 'wallet' ? 'paid' : 'pending',
-    status:        'pending',
-    statusHistory: [{ status: 'pending', changedBy: req.user._id, note: 'Booking created by customer' }],
-  })
+  // ── 6. Create Booking with rollback safety ──────────────────────────────────
+  let booking
+  try {
+    booking = await Booking.create({
+      user:          req.user._id,
+      vehicle:       vehicleId,
+      startVendor:   currentVendor?._id || lockedVehicle.owner._id,
+      endVendor:     null,
+      startHub:      startHubData,
+      endHub:        endHubData,
+      startDateTime: start,
+      endDateTime:   end,
+      startDate:     start,
+      endDate:       end,
+      pricePerDay:   lockedVehicle.pricePerDay,
+      rentalCost:    pricing.rentalCost,
+      depositAmount: pricing.deposit,
+      platformFee:   pricing.platformFee,
+      totalPrice:    pricing.totalPrice,
+      paymentMethod,
+      paymentStatus: paymentMethod === 'wallet' ? 'paid' : 'pending',
+      status:        'pending',
+      statusHistory: [{ status: 'pending', changedBy: req.user._id, note: 'Booking created by customer' }],
+    })
+  } catch (bookingErr) {
+    // Revert wallet deduction & unlock vehicle
+    if (paymentMethod === 'wallet') {
+      await User.findByIdAndUpdate(req.user._id, {
+        $inc: {
+          'wallet.balance': +totalRequired,
+          'wallet.locked':  -pricing.deposit,
+        },
+      })
+    }
+    await Vehicle.findByIdAndUpdate(vehicleId, { $set: { isAvailable: true } })
+    throw bookingErr
+  }
 
-  // Notify startVendor
+  // ── 7. Notify startVendor via Socket.io ─────────────────────────────────────
+  const targetVendorId = lockedVehicle.currentHub?.vendorId || lockedVehicle.owner._id
   const io = req.app.get('io')
-  io?.to(`vendor_${vehicle.owner._id}`).emit('new_booking_request', {
+  io?.to(`vendor_${targetVendorId}`).emit('new_booking_request', {
     bookingId:   booking._id,
-    vehicle:     `${vehicle.make} ${vehicle.model}`,
+    vehicle:     `${lockedVehicle.make} ${lockedVehicle.model}`,
     from:        startHubData.city,
     to:          endHubData.city,
-    customer:    customer.name,
+    customer:    customerName,
     rentalCost:  pricing.rentalCost,
     totalHours:  pricing.totalHours,
   })
 
   const populated = await populateBooking(Booking.findById(booking._id))
-  res.status(201).json({ message: 'Booking created — awaiting vendor confirmation', booking: populated, pricing })
+  res.status(201).json({
+    message: 'Booking created ── awaiting vendor confirmation',
+    booking: populated,
+    pricing,
+  })
 })
 
-// ─── PATCH /api/bookings/:id/start-vendor-action ─────────────────────────────
+
+
+// â”€â”€â”€ PATCH /api/bookings/:id/start-vendor-action â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // startVendor approves (must also set endVendor) or declines
 const startVendorAction = asyncHandler(async (req, res) => {
   const { action, endVendorId, note } = req.body
@@ -225,13 +288,13 @@ const startVendorAction = asyncHandler(async (req, res) => {
     })
 
     const populated = await populateBooking(Booking.findById(booking._id))
-    return res.status(200).json({ message: 'Approved — waiting for destination vendor', booking: populated })
+    return res.status(200).json({ message: 'Approved ── waiting for destination vendor', booking: populated })
   }
 
   return res.status(400).json({ message: 'action must be approve or decline' })
 })
 
-// ─── PATCH /api/bookings/:id/end-vendor-action ────────────────────────────────
+// â”€â”€â”€ PATCH /api/bookings/:id/end-vendor-action â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // endVendor approves or declines
 const endVendorAction = asyncHandler(async (req, res) => {
   const { action, note } = req.body
@@ -248,7 +311,7 @@ const endVendorAction = asyncHandler(async (req, res) => {
   const io = req.app.get('io')
 
   if (action === 'decline') {
-    // endVendor declines — booking goes back to startVendor to choose another
+    // endVendor declines ── booking goes back to startVendor to choose another
     booking.endVendorDeclined = true
     booking.endVendor         = null
     booking.endHub.vendorId   = null
@@ -274,7 +337,7 @@ const endVendorAction = asyncHandler(async (req, res) => {
     })
 
     const populated = await populateBooking(Booking.findById(booking._id))
-    return res.status(200).json({ message: 'Declined — pickup vendor notified to reassign', booking: populated })
+    return res.status(200).json({ message: 'Declined ── pickup vendor notified to reassign', booking: populated })
   }
 
   if (action === 'approve') {
@@ -300,13 +363,13 @@ const endVendorAction = asyncHandler(async (req, res) => {
     })
 
     const populated = await populateBooking(Booking.findById(booking._id))
-    return res.status(200).json({ message: 'Trip confirmed by both vendors — now active', booking: populated })
+    return res.status(200).json({ message: 'Trip confirmed by both vendors ── now active', booking: populated })
   }
 
   return res.status(400).json({ message: 'action must be approve or decline' })
 })
 
-// ─── PATCH /api/bookings/:id/status ──────────────────────────────────────────
+// â”€â”€â”€ PATCH /api/bookings/:id/status â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // For in-trip status changes: in_transit, dropped_at_destination, completed_by_destination
 const updateBookingStatus = asyncHandler(async (req, res) => {
   const { status, note } = req.body
@@ -331,7 +394,7 @@ const updateBookingStatus = asyncHandler(async (req, res) => {
   if (status === 'in_transit') {
     if (booking.status !== 'active') return res.status(400).json({ message: 'Trip must be active first' })
     booking.status = 'in_transit'
-    booking.statusHistory.push({ status: 'in_transit', changedBy: req.user._id, note: note || 'Vehicle picked up — trip started' })
+    booking.statusHistory.push({ status: 'in_transit', changedBy: req.user._id, note: note || 'Vehicle picked up ── trip started' })
   }
 
   if (status === 'cancelled') {
@@ -373,7 +436,7 @@ const updateBookingStatus = asyncHandler(async (req, res) => {
   res.status(200).json({ message: `Booking ${booking.status}`, booking: populated })
 })
 
-// ─── PATCH /api/bookings/:id/mark-dropped ────────────────────────────────────
+// â”€â”€â”€ PATCH /api/bookings/:id/mark-dropped â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Customer marks vehicle as dropped at destination hub
 const markDropped = asyncHandler(async (req, res) => {
   const booking = await Booking.findById(req.params.id)
@@ -406,11 +469,11 @@ const markDropped = asyncHandler(async (req, res) => {
   })
 
   const populated = await populateBooking(Booking.findById(booking._id))
-  res.status(200).json({ message: 'Vehicle marked as dropped — destination vendor notified', booking: populated })
+  res.status(200).json({ message: 'Vehicle marked as dropped ── destination vendor notified', booking: populated })
 })
 
-// ─── PATCH /api/bookings/:id/mark-received ───────────────────────────────────
-// endVendor confirms they received the vehicle — triggers relocation
+// â”€â”€â”€ PATCH /api/bookings/:id/mark-received â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// endVendor confirms they received the vehicle ── triggers relocation
 const markReceived = asyncHandler(async (req, res) => {
   const booking = await Booking.findById(req.params.id)
   if (!booking) return res.status(404).json({ message: 'Booking not found' })
@@ -423,10 +486,10 @@ const markReceived = asyncHandler(async (req, res) => {
 
   const vehicle = await Vehicle.findById(booking.vehicle)
 
-  // ── Vehicle relocates to endHub (THE USP) ────────────────────────────────
+  // â”€â”€ Vehicle relocates to endHub (THE USP) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   await vehicle.relocateToHub(booking.endHub, booking._id)
 
-  // ── Revenue goes ONLY to startVendor (rental minus platform fee) ────────
+  // â”€â”€ Revenue goes ONLY to startVendor (rental minus platform fee) â”€â”€â”€â”€â”€â”€â”€â”€
   const startVendor = await User.findById(booking.startVendor)
   if (startVendor) {
     startVendor.wallet.balance += booking.rentalCost - booking.platformFee
@@ -434,8 +497,8 @@ const markReceived = asyncHandler(async (req, res) => {
     await startVendor.save()
   }
 
-  // ── Platform fee goes to platform account ─────────────────────────────────
-  // PLATFORM_ACCOUNT_EMAIL in .env — the admin account that collects fees
+  // â”€â”€ Platform fee goes to platform account â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // PLATFORM_ACCOUNT_EMAIL in .env ── the admin account that collects fees
   if (process.env.PLATFORM_ACCOUNT_EMAIL && booking.platformFee > 0) {
     const platformAccount = await User.findOne({ email: process.env.PLATFORM_ACCOUNT_EMAIL })
     if (platformAccount) {
@@ -469,10 +532,10 @@ const markReceived = asyncHandler(async (req, res) => {
   })
 
   const populated = await populateBooking(Booking.findById(booking._id))
-  res.status(200).json({ message: 'Vehicle received — source vendor notified to release deposit', booking: populated })
+  res.status(200).json({ message: 'Vehicle received ── source vendor notified to release deposit', booking: populated })
 })
 
-// ─── PATCH /api/bookings/:id/release-deposit ─────────────────────────────────
+// â”€â”€â”€ PATCH /api/bookings/:id/release-deposit â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // startVendor manually releases deposit (full or partial after damage deduction)
 const releaseDeposit = asyncHandler(async (req, res) => {
   const { deductAmount = 0, note } = req.body
@@ -491,7 +554,7 @@ const releaseDeposit = asyncHandler(async (req, res) => {
     return res.status(400).json({ message: 'Deposit already released' })
   }
   if (deduct > booking.depositAmount) {
-    return res.status(400).json({ message: `Cannot deduct more than deposit (₹${booking.depositAmount})` })
+    return res.status(400).json({ message: `Cannot deduct more than deposit (â‚¹${booking.depositAmount})` })
   }
 
   const refund = booking.depositAmount - deduct
@@ -526,7 +589,7 @@ const releaseDeposit = asyncHandler(async (req, res) => {
   booking.statusHistory.push({
     status:    'completed',
     changedBy: req.user._id,
-    note:      note || `Deposit released. Refunded ₹${refund}${deduct > 0 ? `, deducted ₹${deduct} for damage` : ''}.`,
+    note:      note || `Deposit released. Refunded â‚¹${refund}${deduct > 0 ? `, deducted â‚¹${deduct} for damage` : ''}.`,
   })
   await booking.save()
 
@@ -536,20 +599,20 @@ const releaseDeposit = asyncHandler(async (req, res) => {
     refundAmount: refund,
     deductAmount: deduct,
     message:      deduct > 0
-      ? `₹${refund} returned to wallet. ₹${deduct} deducted for damage.`
-      : `₹${refund} security deposit returned to your wallet!`,
+      ? `â‚¹${refund} returned to wallet. â‚¹${deduct} deducted for damage.`
+      : `â‚¹${refund} security deposit returned to your wallet!`,
   })
 
   const populated = await populateBooking(Booking.findById(booking._id))
   res.status(200).json({
-    message:      `Deposit processed. ₹${refund} refunded, ₹${deduct} deducted.`,
+    message:      `Deposit processed. â‚¹${refund} refunded, â‚¹${deduct} deducted.`,
     booking:      populated,
     refundAmount: refund,
     deductAmount: deduct,
   })
 })
 
-// ─── GET /api/bookings/my ─────────────────────────────────────────────────────
+// â”€â”€â”€ GET /api/bookings/my â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const getMyBookings = asyncHandler(async (req, res) => {
   const bookings = await populateBooking(
     Booking.find({ user: req.user._id }).sort({ createdAt: -1 })
@@ -557,7 +620,7 @@ const getMyBookings = asyncHandler(async (req, res) => {
   res.status(200).json({ count: bookings.length, bookings })
 })
 
-// ─── GET /api/bookings/vendor ─────────────────────────────────────────────────
+// â”€â”€â”€ GET /api/bookings/vendor â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const getVendorBookings = asyncHandler(async (req, res) => {
   const vendorId   = req.user._id
   const vehicleIds = await Vehicle.find({ owner: vendorId }).distinct('_id')
@@ -597,7 +660,7 @@ const getVendorBookings = asyncHandler(async (req, res) => {
   res.status(200).json({ count: unique.length, bookings: unique, summary })
 })
 
-// ─── GET /api/bookings/:id ────────────────────────────────────────────────────
+// â”€â”€â”€ GET /api/bookings/:id â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const getBookingById = asyncHandler(async (req, res) => {
   const booking = await populateBooking(Booking.findById(req.params.id))
   if (!booking) return res.status(404).json({ message: 'Booking not found' })
@@ -605,13 +668,13 @@ const getBookingById = asyncHandler(async (req, res) => {
   res.status(200).json({ booking })
 })
 
-// ─── PATCH /api/bookings/:id/cancel ──────────────────────────────────────────
+// â”€â”€â”€ PATCH /api/bookings/:id/cancel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const cancelBooking = asyncHandler(async (req, res) => {
   req.body.status = 'cancelled'
   return updateBookingStatus(req, res)
 })
 
-// ─── GET /api/bookings/network-stats ─────────────────────────────────────────
+// â”€â”€â”€ GET /api/bookings/network-stats â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const getNetworkStats = asyncHandler(async (req, res) => {
   const [totalCompleted, revenueResult, topRoutes, vehicleCount] = await Promise.all([
     Booking.countDocuments({ status: 'completed' }),
@@ -630,7 +693,7 @@ const getNetworkStats = asyncHandler(async (req, res) => {
   })
 })
 
-// ─── GET /api/bookings/:id/chat-history ──────────────────────────────────────
+// â”€â”€â”€ GET /api/bookings/:id/chat-history â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const getChatHistory = asyncHandler(async (req, res) => {
   const booking = await Booking.findById(req.params.id)
     .select('messages chatRoomId user vehicle startVendor endVendor')
@@ -640,17 +703,17 @@ const getChatHistory = asyncHandler(async (req, res) => {
   res.status(200).json({ chatRoomId: booking.chatRoomId, messages: booking.messages })
 })
 
-// ─── PATCH /api/bookings/:id/assign-end-vendor (kept for backward compat) ────
+// â”€â”€â”€ PATCH /api/bookings/:id/assign-end-vendor (kept for backward compat) â”€â”€â”€â”€
 const assignEndVendor = asyncHandler(async (req, res) => {
   req.body.action = 'approve'
   return startVendorAction(req, res)
 })
 
-// ─── POST /api/bookings/:id/rate ──────────────────────────────────────────────
+// â”€â”€â”€ POST /api/bookings/:id/rate â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const submitRating = asyncHandler(async (req, res) => {
   const { rating, reviewNote } = req.body
   const stars = Number(rating)
-  if (!stars || stars < 1 || stars > 5) return res.status(400).json({ message: 'Rating must be 1–5' })
+  if (!stars || stars < 1 || stars > 5) return res.status(400).json({ message: 'Rating must be 1──5' })
 
   const booking = await Booking.findById(req.params.id).populate('vehicle', 'owner')
   if (!booking) return res.status(404).json({ message: 'Booking not found' })

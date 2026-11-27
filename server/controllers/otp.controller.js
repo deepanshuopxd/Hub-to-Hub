@@ -47,10 +47,15 @@ const verifyPhone = asyncHandler(async (req, res) => {
   })
 
   if (!user) {
-    return res.status(404).json({
-      message: 'No account found with this phone number. Please register first.',
-      phoneVerified: true,
+    // Seamlessly create a customer account for phone OTP login
+    user = await User.create({
+      name: `User ${normalized.slice(-4)}`,
+      email: `${normalized}@routex.local`,
       phone: normalized,
+      role: 'customer',
+      authProvider: 'phone',
+      isPhoneVerified: true,
+      wallet: { balance: 0, locked: 0 },
     })
   }
 
